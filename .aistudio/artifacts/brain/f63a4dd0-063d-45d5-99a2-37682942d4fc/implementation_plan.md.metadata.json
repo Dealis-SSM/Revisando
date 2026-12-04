@@ -1,0 +1,6 @@
+{
+  "summary":  "Actualización de la arquitectura y tabla de precios aproximados incorporando decenas de miles de planos pesados de varias hojas (100 GB a 2 TB): comparativa entre Cloudflare R2, Backblaze B2 ($0.006/GB), Hetzner Storage Box (~S/ 13/mes por 1 TB) y estrategia de compresión sin pérdida + índice de cajetines en D1.",
+  "updatedAt":  "2026-11-12T22:02:27.776015822Z",
+  "requestFeedback":  true,
+  "userFacing":  true
+}

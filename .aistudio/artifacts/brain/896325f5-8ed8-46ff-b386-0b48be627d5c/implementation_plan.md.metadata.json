@@ -1,0 +1,6 @@
+{
+  "summary":  "Actualización del plan para contemplar la lectura e integración 1:1 de la estructura del archivo .zip del sistema actual (que no se adjuntó por el error inicial de carga) más los módulos nativos de Windows en Go + Gio UI.",
+  "updatedAt":  "2026-11-10T02:25:24.597955962Z",
+  "requestFeedback":  true,
+  "userFacing":  true
+}

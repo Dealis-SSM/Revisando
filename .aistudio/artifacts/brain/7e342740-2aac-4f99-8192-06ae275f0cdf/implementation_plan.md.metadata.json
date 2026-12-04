@@ -1,0 +1,6 @@
+{
+  "summary": "Plan de implementación para el cotizador interactivo COT-257-2026 (30 Lockers para Colegio · Shop Smart) integrado como nueva pestaña dentro de la vista Shop Smart, con BOM editable exacto (LAF 1mm, 0.6mm, bisagras, RAL 7035 Gofrado, oxígeno y discos flap), ruta de 7 procesos incluyendo desglose de 10 dobleces JFY con setup fijo de 10 min, pintura Celindi a mitad de horno (60 u/horneada), motor de amortización de electrodos punta y reactivación de tinas químicas PT-0201/PT-0301 ($1,664) sobre la serie confirmada de 230 unidades, simulador de escalado 30 vs 200 lockers y salida directa a Excel 3 Zonas y Emisor PDF.",
+  "updatedAt": "2026-12-02T21:36:38.155518150Z",
+  "requestFeedback": true,
+  "userFacing": true
+}

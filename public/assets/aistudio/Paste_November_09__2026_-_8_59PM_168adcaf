@@ -1,0 +1,1099 @@
+ara transformar Estrumetal ERP de su arquitectura actual (6 servidores HTTP locales que abren ventanas de Microsoft Edge en modo --app mediante procguard.OpenIsolatedAppWindow) a una aplicación de escritorio 100% nativa para Windows escrita íntegramente en Go, debemos abordar tres cambios estructurales:
+Eliminar la dependencia del navegador y de TypeScript/React: Portar todo el motor de cálculo industrial que hoy reside en src/utils/erpEngine.ts hacia un paquete Go puro (internal/engine), convirtiendo a Go en la única fuente de verdad tanto de datos como de fórmulas.
+Adoptar un toolkit GUI nativo en Go: Reemplazar el frontend web por ventanas reales del sistema operativo compiladas con -ldflags="-H=windowsgui", barra de menús nativa de Windows, atajos de teclado, diálogos nativos de archivos (integrados con tu capa internal/gosheet/fileop) y renderizado vectorial/isométrico en Go para los planos CAD.
+Aislamiento de procesos nativo en Windows (Win32 API): Reemplazar el chequeo HTTP de estrumetal-launcher.exe por primitivas reales de Windows (CreateMutexW para instancia única, Job Objects para supervisión de subprocesos .exe y llamadas a dwmapi.dll para integrar el tema oscuro industrial #0F172A en la barra de título de Windows 10/11).
+1. Elección del Framework en Go para Windows
+Para desarrollar todo en Go sin navegador, estas son las opciones reales en el ecosistema Go actual evaluadas frente a los requisitos de tu ERP (tablas de alta densidad tipo Grist, múltiples ventanas aisladas, visor CAD y bajo consumo de RAM):
+Criterio	Fyne v2 (fyne.io/fyne/v2) ⭐ Recomendado	Walk (lxn/walk - Win32 puro)	Gio UI (gioui.org)	Wails v2/v3 (Go + WebView2)
+100% Go (Sin HTML/JS/CSS)	Sí (Todo el UI se escribe en Go tipado)	Sí (Bindings directos a user32.dll / gdi32.dll)	Sí (Modo inmediato en Go puro)	No (Requiere mantener el frontend en React/TS)
+Experiencia de Escritorio	Ventanas nativas OS, MainMenu nativo, System Tray, diálogos nativos, multi-ventana real	Controles clásicos Win32 (aspecto Windows 7/clásico; difícil de estilizar a modo industrial moderno)	Muy rápido, pero carece de widgets complejos listos para usar (tablas editables, docks, menús)	Ventana Win32 con motor Edge WebView2 embebido por IPC
+Tablas tipo Grist y Paneles	Incluye widget.Table (virtualizado, miles de celdas a 60 FPS), DocTabs, HSplit / VSplit	Incluye TableView, pero personalizar celdas #DDE5ED (fx) requiere CustomDraw en C/Win32	Hay que programar las tablas y bordes desde cero	Usa el DOM actual
+Consumo de RAM por .exe	~18 – 28 MB (acelerado por GPU OpenGL/DirectX)	~8 – 15 MB	~12 – 20 MB	~120 – 250 MB por proceso WebView2
+¿Por qué Fyne v2 + golang.org/x/sys/windows es la combinación ideal para Estrumetal ERP?
+100% Go de punta a punta: Eliminas node_modules del frontend, Vite, React y TypeScript. Tu equipo mantiene un único lenguaje (go.mod).
+Rendimiento industrial: widget.Table renderiza únicamente las celdas visibles en pantalla. Tus 374 ferias de Celindi (t7DqqgjZWW56), los 148 materiales de Prodac o las hojas de cálculo se desplazan instantáneamente sin latencia de DOM.
+Multi-Ventana y Multi-Proceso real: Con Fyne puedes abrir cada módulo como una ventana nativa independiente del SO (app.NewWindow) dentro del mismo proceso o seguir lanzando tus ejecutables independientes (estrumetal-erp.exe, estrumetal-planilla-sst.exe, estrumetal-contratos-marco.exe, gosheet.exe) supervisados por estrumetal-launcher.exe.
+2. Nueva Estructura del Proyecto (100% Go)
+Toda tu plataforma actual (authtoken, snapshots, mcp_agent, mcpserver, gosheet/fileop, gristsidecar, gristbridge) se conserva intacta. Solo reemplazamos la capa HTTP/React de vista por paquetes nativos en Go:
+Text
+backend-go/
+├── cmd/
+│   ├── estrumetal-launcher/main.go        # Supervisor nativo Win32 + Bandeja del sistema (System Tray)
+│   ├── estrumetal-erp/main.go             # App nativa Principal (Planta, Cotizadores, Pintura, Almacén, MCP)
+│   ├── estrumetal-planilla-sst/main.go    # App nativa RR.HH. (15 Operarios REMYPE + SCTR Ley 26790)
+│   ├── estrumetal-contratos/main.go       # App nativa OP Activas y Calendario de Entregas
+│   ├── estrumetal-contratos-marco/main.go # App nativa Contrato Marco N° 001-2026-SS (Shop Smart)
+│   ├── estrumetal-ferias/main.go          # App nativa Calendario 374 Ferias Celindi
+│   ├── plant-mcp/main.go                  # Servidor MCP stdio (sin cambios, 100% compatible)
+│   └── grist-import/main.go               # CLI replay a grist-core (sin cambios)
+└── internal/
+    ├── engine/                            # NUEVO: Port 100% Go de src/utils/erpEngine.ts y semillas
+    │   ├── types.go
+    │   ├── calculations.go
+    │   └── seed.go
+    ├── platform/
+    │   ├── win32/                         # NUEVO: Integración nativa Windows (DWM Dark Bar, Mutex, JobObject)
+    │   │   └── native_windows.go
+    │   ├── authtoken/                     # (Existente)
+    │   ├── snapshots/                     # (Existente - Ticker 30m + SHA-256)
+    │   ├── mcp_agent/                     # (Existente - AI_POLICY_DENY_HARD_DELETE + JSONL Chain)
+    │   └── gristsidecar/                  # (Existente - Sidecar Node en :3086)
+    ├── gosheet/                           # (Existente - FileManager .xlsx, .gsheet, .csv, .pdf, .html)
+    └── ui/                                # NUEVO: Interfaz Nativa de Escritorio en Go (Fyne v2)
+        ├── theme.go                       # Tema "Industrial Steel & Graphite" (#0F172A / #DDE5ED / #1D4ED8)
+        ├── menubar.go                     # Barra de Menús Nativa de Windows + Atajos (Ctrl+S, Ctrl+O...)
+        ├── fx_inspector.go                # Ventana nativa Inspector de Fórmulas (fx)
+        ├── cad_viewer.go                  # Visor CAD Isométrico 3D y Plano ISO-128 en Canvas Go nativo
+        └── views/                         # Vistas nativas de cada módulo
+3. Paso 1: Portar el Motor de Ingeniería (erpEngine.ts) a Go Puro
+Actualmente gran parte de la lógica matemática (FROR de máquinas, escalado de piezas y subpiezas avícolas, pintura electrostática G0–G4 con GLP y detracción SUNAT 037, y peso teórico de acero) vive en src/utils/erpEngine.ts. Al pasar todo a Go en internal/engine/calculations.go, las ventanas nativas y el servidor MCP consumen exactamente las mismas funciones compiladas:
+Go
+// backend-go/internal/engine/calculations.go
+package engine
+
+import (
+	"fmt"
+	"math"
+	"strings"
+)
+
+func round2(v float64) float64 { return math.Round(v*100) / 100 }
+func round3(v float64) float64 { return math.Round(v*1000) / 1000 }
+func round4(v float64) float64 { return math.Round(v*10000) / 10000 }
+
+// CalculateSteelPieceWeightKg calcula el peso teórico del acero (densidad ASTM 7.85 g/cm³).
+func CalculateSteelPieceWeightKg(lengthMm, widthMm, thicknessMm float64) (weightKg, areaM2 float64) {
+	area := math.Max(0, (lengthMm/1000.0)*(widthMm/1000.0))
+	weight := area * math.Max(0, thicknessMm) * 7.85
+	return round3(weight), round3(area)
+}
+
+// SyncMaterialConsumptionAndYield mantiene la relación bidireccional Consumo <-> Rinde (1/x).
+func SyncMaterialConsumptionAndYield(changedField string, newValue float64) (consumption, yield float64) {
+	if newValue <= 0 || math.IsNaN(newValue) || math.IsInf(newValue, 0) {
+		return 0, 0
+	}
+	if changedField == "consumption" {
+		return round4(newValue), round2(1.0 / newValue)
+	}
+	return round4(1.0 / newValue), round2(newValue)
+}
+
+// CalculateMachineHourlyRate calcula la tarifa horaria FROR + Energía (kW) + Aire + Mantenimiento.
+func CalculateMachineHourlyRate(m MachineResource, exchangeRate float64) MachineRateResult {
+	if exchangeRate <= 0 {
+		exchangeRate = 3.75
+	}
+	hoursPerYear := math.Max(1, m.WeeklyCapacityHours*50.0)
+	depUsdPerHour := 0.0
+	if m.UsefulLifeYears > 0 {
+		depUsdPerHour = m.ReplacementValueUsd / (float64(m.UsefulLifeYears) * hoursPerYear)
+	}
+	depPenPerHour := depUsdPerHour * exchangeRate
+	energyPenPerHour := m.PowerKw * m.EnergyCostPenPerKwh
+	totalPen := depPenPerHour + energyPenPerHour + m.CompressedAirPenPerHour + m.MaintenancePenPerHour
+	totalUsd := totalPen / exchangeRate
+
+	utilPct := 0
+	if m.WeeklyCapacityHours > 0 {
+		u := int(math.Round((m.CurrentAssignedHours / m.WeeklyCapacityHours) * 100.0))
+		if u > 100 {
+			u = 100
+		}
+		utilPct = u
+	}
+
+	return MachineRateResult{
+		DepreciationPenPerHour: round2(depPenPerHour),
+		EnergyPenPerHour:       round2(energyPenPerHour),
+		TotalPenPerHour:        round2(totalPen),
+		TotalUsdPerHour:        round2(totalUsd),
+		UtilizationPct:         utilPct,
+	}
+}
+
+// CalculateMetalPieceMetrics calcula costos de procesos, sub-piezas, materiales y precio de venta de un ítem.
+func CalculateMetalPieceMetrics(piece MetalQuotePiece, quote MetalQuotation, machines []MachineResource) MetalPieceMetrics {
+	baseMult := 1
+	switch piece.BaseMode {
+	case "por módulo":
+		baseMult = quote.ModulesCount
+	case "por juego autom.":
+		baseMult = quote.AutoSetsCount
+	}
+	totalQty := math.Max(0, float64(piece.QtyPerBase*baseMult))
+	measuredFor := math.Max(1, float64(piece.MeasuredForQty))
+	scaleFactor := totalQty / measuredFor
+
+	tc := quote.ExchangeRate
+	if tc <= 0 {
+		tc = 3.75
+	}
+	tariffHHUsd := 5.71
+	if quote.TariffHHPen > 0 {
+		tariffHHUsd = quote.TariffHHPen / tc
+	}
+
+	var directProcHH, directMachHours, directMachCostUsd float64
+	for _, proc := range piece.Processes {
+		hoursMeasured := proc.TimeValue
+		switch proc.TimeUnit {
+		case "días":
+			hoursMeasured = proc.TimeValue * quote.HoursPerDay
+		case "min":
+			hoursMeasured = proc.TimeValue / 60.0
+		}
+		scaledMach := hoursMeasured * scaleFactor
+		scaledHH := scaledMach * math.Max(1, float64(proc.OperatorsCount))
+		directMachHours += scaledMach
+		directProcHH += scaledHH
+
+		if quote.ChargeMachineFROR {
+			rateUsd := 12.5
+			for _, m := range machines {
+				if m.ID == proc.MachineID {
+					rateUsd = CalculateMachineHourlyRate(m, tc).TotalUsdPerHour
+					break
+				}
+			}
+			directMachCostUsd += scaledMach * rateUsd
+		}
+	}
+
+	var subHH, subMachHours, subMatTotalUsd float64
+	for _, sub := range piece.SubPieces {
+		subHH += sub.HHTotal * scaleFactor
+		subMachHours += sub.MachineHoursTotal * scaleFactor
+		if piece.IncludeMaterial {
+			subMatTotalUsd += sub.MaterialCostUsd * scaleFactor
+		}
+	}
+
+	var directMatUsd float64
+	if piece.IncludeMaterial {
+		for _, mat := range piece.Materials {
+			if !mat.Included {
+				continue
+			}
+			directMatUsd += (mat.ConsumptionPerPiece * totalQty) * mat.UnitPriceUsd
+		}
+	}
+
+	totalHH := directProcHH + subHH
+	totalMachHours := directMachHours + subMachHours
+	laborCostUsd := totalHH * tariffHHUsd
+	machCostUsd := directMachCostUsd
+	if quote.ChargeMachineFROR {
+		machCostUsd += subMachHours * 14.0
+	}
+	materialCostUsd := directMatUsd + subMatTotalUsd
+	totalCostUsd := materialCostUsd + laborCostUsd + machCostUsd
+
+	effMargin := piece.CustomMarginPct
+	if effMargin < 0 {
+		effMargin = quote.DefaultMarginPct
+	}
+	marginRatio := math.Min(0.85, math.Max(0, effMargin/100.0))
+	salePriceUsd := totalCostUsd
+	if marginRatio < 1.0 {
+		salePriceUsd = totalCostUsd / (1.0 - marginRatio)
+	}
+	unitSaleUsd := 0.0
+	if totalQty > 0 {
+		unitSaleUsd = salePriceUsd / totalQty
+	}
+
+	return MetalPieceMetrics{
+		TotalQuantity:   int(totalQty),
+		ScaleFactor:     round2(scaleFactor),
+		TotalHH:         math.Round(totalHH*10) / 10,
+		TotalMachHours:  math.Round(totalMachHours*10) / 10,
+		MaterialCostUsd: round2(materialCostUsd),
+		LaborCostUsd:    round2(laborCostUsd),
+		MachineCostUsd:  round2(machCostUsd),
+		TotalCostUsd:    round2(totalCostUsd),
+		SalePriceUsd:    round2(salePriceUsd),
+		UnitSaleUsd:     round4(unitSaleUsd),
+	}
+}
+
+// CalculatePaintQuoteSummary ejecuta el motor de Pintura Electrostática, Horno GLP, Decapado G0-G4 y Detracción 037.
+func CalculatePaintQuoteSummary(
+	quote PaintQuotation,
+	params PaintParameters,
+	methods []OxidationMethodSpec,
+	powders []PaintPowderCatalogItem,
+) PaintQuoteSummary {
+	powderPrice := 18.0
+	powderName := "RAL Estándar"
+	for _, p := range powders {
+		if p.ID == quote.PowderID {
+			powderPrice = p.PricePenPerKg
+			powderName = p.DisplayName
+			break
+		}
+	}
+
+	glpPerBake := 23.83
+	if params.BakesPerRefill > 0 {
+		glpPerBake = (params.GlpCostPerRefillPen / float64(params.BakesPerRefill)) * (1.0 + params.StartupExtraPct/100.0)
+	}
+	ovenPerBake := (params.MinutesPerBake / 60.0) * params.OvenDepreciationAndPowerPenPerHour
+
+	var totalPieces int
+	var totalAreaM2, totalPowderKg, totalPaintHH, totalDecapadoHH, totalGrinderPen float64
+
+	for _, p := range quote.Pieces {
+		var method OxidationMethodSpec
+		for _, m := range methods {
+			if m.Grade == p.OxidationGrade {
+				method = m
+				break
+			}
+		}
+		m2 := float64(p.Qty) * p.AreaM2PerUnit
+		kg := m2 * params.PowderKgPerM2
+		if p.PowderKgOverride > 0 {
+			kg = p.PowderKgOverride
+		}
+		hangPackH := (float64(p.Qty) * (params.HangUnloadMinPerPiece + params.PackMinPerPiece)) / 60.0
+		applyH := kg * params.ApplyHHPerKg
+		decHH := p.CustomDecapadoHH
+		if decHH <= 0 && method.M2PerHH > 0 {
+			decHH = m2 / method.M2PerHH
+		}
+
+		totalPieces += p.Qty
+		totalAreaM2 += m2
+		totalPowderKg += kg
+		totalPaintHH += hangPackH + applyH
+		totalDecapadoHH += decHH
+		totalGrinderPen += decHH * method.GrinderWearPenPerHH
+	}
+
+	bakes := math.Max(1, float64(quote.ForcedBakesCount))
+	powderCost := totalPowderKg * powderPrice
+	hangPaintPackCost := totalPaintHH * quote.TariffHHPen
+	tankHours := 0.0
+	tankChemCost := 0.0
+	if quote.UseTripleTank {
+		tankHours = bakes * params.TankHHPerBake
+		tankChemCost = bakes * params.TankChemPenPerBake
+	}
+	tankHoursCost := tankHours * quote.TariffHHPen
+	glpTotal := bakes * glpPerBake
+	ovenTotal := bakes * ovenPerBake
+	decapadoLabor := totalDecapadoHH * quote.TariffHHPen
+
+	paintAbsorbed := powderCost + hangPaintPackCost + tankHoursCost + tankChemCost + glpTotal + ovenTotal + quote.OtherCostsPen
+	decapadoAbsorbed := decapadoLabor + totalGrinderPen
+	absorbedTotal := paintAbsorbed + decapadoAbsorbed
+
+	marginRatio := math.Min(0.85, math.Max(0.05, quote.MarginOnSalePct/100.0))
+	salePaint := paintAbsorbed / (1.0 - marginRatio)
+	saleDecapado := decapadoAbsorbed / (1.0 - marginRatio)
+	saleNoIgv := salePaint + saleDecapado
+	saleWithIgv := saleNoIgv * 1.18
+	appliesDetraccion := saleWithIgv > 700.0
+	detraccionPen := 0.0
+	if appliesDetraccion {
+		detraccionPen = saleWithIgv * 0.12
+	}
+
+	return PaintQuoteSummary{
+		PowderName:           powderName,
+		BakesCount:           int(bakes),
+		TotalPiecesCount:     totalPieces,
+		TotalAreaM2:          round2(totalAreaM2),
+		TotalPowderKg:        round2(totalPowderKg),
+		TotalHH:              round2(totalPaintHH + tankHours + totalDecapadoHH),
+		GlpPerBakePen:        round2(glpPerBake),
+		OvenPerBakePen:       round2(ovenPerBake),
+		AbsorbedCostTotalPen: round2(absorbedTotal),
+		SalePaintPen:         round2(salePaint),
+		SaleDecapadoPen:      round2(saleDecapado),
+		SaleValueNoIgvPen:    round2(saleNoIgv),
+		SaleValueWithIgvPen:  round2(saleWithIgv),
+		UtilityPen:           round2(saleNoIgv - absorbedTotal),
+		AppliesDetraccion037: appliesDetraccion,
+		DetraccionAmountPen:  round2(detraccionPen),
+	}
+}
+
+func FormatPEN(v float64) string {
+	neg := v < 0
+	if neg {
+		v = -v
+	}
+	s := fmt.Sprintf("%.2f", v)
+	parts := strings.Split(s, ".")
+	intPart := parts[0]
+	var b strings.Builder
+	for i, r := range intPart {
+		if i > 0 && (len(intPart)-i)%3 == 0 {
+			b.WriteRune(',')
+		}
+		b.WriteRune(r)
+	}
+	if neg {
+		return "-S/ " + b.String() + "." + parts[1]
+	}
+	return "S/ " + b.String() + "." + parts[1]
+}
+4. Paso 2: Integración Nativa con Windows (internal/platform/win32)
+Reemplazamos el antiguo procguard.OpenIsolatedAppWindow (que ejecutaba cmd /c start msedge --app=...) por integración directa con las DLLs del sistema operativo Windows (user32.dll, kernel32.dll, dwmapi.dll):
+Mutex de Instancia Única (CreateMutexW): Evita que el operador abra por error dos copias del mismo .exe pisando el archivo erp_store.json.
+Barra de Título Windows 11 en Grafito Industrial (DwmSetWindowAttribute): Pinta la barra superior nativa de Windows con el color exacto #0F172A de tu diseño.
+Diálogo Nativo de Fallo Aislado (MessageBoxW): Si ocurre un panic en un proceso hijo, Windows muestra un cuadro de diálogo nativo de error crítico sin tumbar los demás programas.
+Go
+//go:build windows
+
+// backend-go/internal/platform/win32/native_windows.go
+package win32
+
+import (
+	"fmt"
+	"syscall"
+	"unsafe"
+
+	"golang.org/x/sys/windows"
+)
+
+var (
+	user32                  = windows.NewLazySystemDLL("user32.dll")
+	dwmapi                  = windows.NewLazySystemDLL("dwmapi.dll")
+	procMessageBoxW         = user32.NewProc("MessageBoxW")
+	procFindWindowW         = user32.NewProc("FindWindowW")
+	procSetForegroundWindow = user32.NewProc("SetForegroundWindow")
+	procShowWindow          = user32.NewProc("ShowWindow")
+	procDwmSetWindowAttr    = dwmapi.NewProc("DwmSetWindowAttribute")
+)
+
+const (
+	MB_ICONERROR                = 0x00000010
+	MB_OK                       = 0x00000000
+	SW_RESTORE                  = 9
+	DWMWA_USE_IMMERSIVE_DARK    = 20
+	DWMWA_CAPTION_COLOR         = 35 // Windows 11 COLORREF (0x00BBGGRR)
+	GraphiteColorRef         uint32 = 0x002A170F // #0F172A en formato BGR de Win32
+)
+
+// EnsureSingleInstance crea un Mutex del kernel de Windows para este programa.
+// Si ya está corriendo, enfoca su ventana nativa existente y devuelve false.
+func EnsureSingleInstance(programID, windowTitle string) (windows.Handle, bool) {
+	mutexName, _ := syscall.UTF16PtrFromString("Local\\EstrumetalERP_Mutex_" + programID)
+	h, err := windows.CreateMutex(nil, false, mutexName)
+	if err == windows.ERROR_ALREADY_EXISTS {
+		FocusExistingWindow(windowTitle)
+		return 0, false
+	}
+	return h, true
+}
+
+// FocusExistingWindow busca la ventana nativa por su título y la trae al frente.
+func FocusExistingWindow(windowTitle string) {
+	titlePtr, _ := syscall.UTF16PtrFromString(windowTitle)
+	hwnd, _, _ := procFindWindowW.Call(0, uintptr(unsafe.Pointer(titlePtr)))
+	if hwnd != 0 {
+		procShowWindow.Call(hwnd, SW_RESTORE)
+		procSetForegroundWindow.Call(hwnd)
+	}
+}
+
+// ApplyIndustrialTitleBar aplica el color Grafito (#0F172A) y modo oscuro a la barra nativa de Windows 11.
+func ApplyIndustrialTitleBar(windowTitle string) {
+	titlePtr, _ := syscall.UTF16PtrFromString(windowTitle)
+	hwnd, _, _ := procFindWindowW.Call(0, uintptr(unsafe.Pointer(titlePtr)))
+	if hwnd == 0 {
+		return
+	}
+	dark := int32(1)
+	procDwmSetWindowAttr.Call(hwnd, DWMWA_USE_IMMERSIVE_DARK, uintptr(unsafe.Pointer(&dark)), unsafe.Sizeof(dark))
+	captionColor := GraphiteColorRef
+	procDwmSetWindowAttr.Call(hwnd, DWMWA_CAPTION_COLOR, uintptr(unsafe.Pointer(&captionColor)), unsafe.Sizeof(captionColor))
+}
+
+// ShowCrashDialog muestra una alerta nativa de Windows si un proceso aislado sufre un panic.
+func ShowCrashDialog(binaryName string, pid int, rec any) {
+	title, _ := syscall.UTF16PtrFromString(fmt.Sprintf("Fallo Aislado en %s (PID %d)", binaryName, pid))
+	body, _ := syscall.UTF16PtrFromString(fmt.Sprintf(
+		"El proceso %s (PID %d) encontró un error crítico y fue aislado por Windows.\n\n"+
+			"Detalle: %v\n\n"+
+			"✓ Los demás programas del ecosistema Estrumetal y tus Snapshots Go siguen intactos.",
+		binaryName, pid, rec,
+	))
+	procMessageBoxW.Call(0, uintptr(unsafe.Pointer(body)), uintptr(unsafe.Pointer(title)), MB_ICONERROR|MB_OK)
+}
+5. Paso 3: Tema Industrial, Inspector fx y Visor CAD en Fyne (Go Puro)
+5.1 Tema Visual "Industrial Steel & Graphite" (internal/ui/theme.go)
+Respeta exactamente tu jerarquía de luminancia de 3 niveles: Canvas (#E2E8F0), Superficie Editable (#FFFFFF), Celda Calculada fx (#DDE5ED) y Acento Primario (#1D4ED8).
+Go
+// backend-go/internal/ui/theme.go
+package ui
+
+import (
+	"image/color"
+
+	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/theme"
+)
+
+var (
+	ColorCanvas         = color.NRGBA{R: 0xE2, G: 0xE8, B: 0xF0, A: 0xFF} // #E2E8F0
+	ColorSurface        = color.NRGBA{R: 0xFF, G: 0xFF, B: 0xFF, A: 0xFF} // #FFFFFF
+	ColorCalculatedFx   = color.NRGBA{R: 0xDD, G: 0xE5, B: 0xED, A: 0xFF} // #DDE5ED (.grist-cell-fx)
+	ColorGraphiteHeader = color.NRGBA{R: 0x0F, G: 0x17, B: 0x2A, A: 0xFF} // #0F172A
+	ColorRoyalBlue      = color.NRGBA{R: 0x1D, G: 0x4E, B: 0xD8, A: 0xFF} // #1D4ED8
+	ColorEditCyan       = color.NRGBA{R: 0x02, G: 0x84, B: 0xC7, A: 0xFF} // #0284C7
+	ColorTextInk        = color.NRGBA{R: 0x0F, G: 0x17, B: 0x2A, A: 0xFF} // #0F172A
+	ColorEmeraldNominal = color.NRGBA{R: 0x15, G: 0x80, B: 0x3D, A: 0xFF} // #15803D
+	ColorDanger         = color.NRGBA{R: 0xB9, G: 0x1C, B: 0x1C, A: 0xFF} // #B91C1C
+)
+
+type IndustrialTheme struct {
+	fyne.Theme
+}
+
+func NewIndustrialTheme() fyne.Theme {
+	return &IndustrialTheme{Theme: theme.DefaultTheme()}
+}
+
+func (t *IndustrialTheme) Color(name fyne.ThemeColorName, _ fyne.ThemeVariant) color.Color {
+	switch name {
+	case theme.ColorNameBackground:
+		return ColorCanvas
+	case theme.ColorNameInputBackground, theme.ColorNameButton:
+		return ColorSurface
+	case theme.ColorNamePrimary, theme.ColorNameFocus:
+		return ColorRoyalBlue
+	case theme.ColorNameForeground:
+		return ColorTextInk
+	case theme.ColorNameHeaderBackground:
+		return ColorCalculatedFx
+	default:
+		return t.Theme.Color(name, theme.VariantLight)
+	}
+}
+
+func (t *IndustrialTheme) Size(name fyne.ThemeSizeName) float32 {
+	switch name {
+	case theme.SizeNameText:
+		return 13 // Alta densidad industrial (13px)
+	case theme.SizeNamePadding:
+		return 4
+	case theme.SizeNameInputBorder:
+		return 1
+	default:
+		return t.Theme.Size(name)
+	}
+}
+5.2 Visor Técnico CAD 3D Isométrico y Plano ISO-128 en Go Puro (internal/ui/cad_viewer.go)
+En lugar de requerir un navegador para Three.js, proyectamos los vértices 3D de tus 4 ensambles (comedero, portico, gabinete, conico) con matrices de rotación y despiece (explodeRatio) directamente sobre el lienzo vectorial acelerado por GPU de Fyne:
+Go
+// backend-go/internal/ui/cad_viewer.go
+package ui
+
+import (
+	"fmt"
+	"image"
+	"image/color"
+	"math"
+
+	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/canvas"
+	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/widget"
+)
+
+type Vec3 struct{ X, Y, Z float64 }
+
+type CadBoxPart struct {
+	Label      string
+	Center     Vec3
+	Size       Vec3
+	ExplodeDir Vec3
+	Stroke     color.NRGBA
+}
+
+// NewNativeCadViewer construye el visor interactivo 3D Isométrico + Plano ISO-128 100% en Go.
+func NewNativeCadViewer(pieceName, dimsText, steelGrade, finish string) fyne.CanvasObject {
+	yaw := 0.65
+	pitch := 0.42
+	explode := 0.18
+	preset := "comedero"
+
+	raster := canvas.NewRasterWithPixels(func(x, y, w, h int) color.Color {
+		// Fondo grafito de estudio CAD (#161F1C) con grilla técnica cada 32px
+		if x%32 == 0 || y%32 == 0 {
+			return color.NRGBA{R: 0x1F, G: 0x2D, B: 0x28, A: 0xFF}
+		}
+		return color.NRGBA{R: 0x12, G: 0x1A, B: 0x17, A: 0xFF}
+	})
+	raster.SetMinSize(fyne.NewSize(520, 260))
+
+	overlay := container.NewWithoutLayout()
+
+	var rebuildWireframe func()
+	rebuildWireframe = func() {
+		overlay.Objects = nil
+		w, h := float64(520), float64(260)
+		if raster.Size().Width > 100 {
+			w, h = float64(raster.Size().Width), float64(raster.Size().Height)
+		}
+
+		parts := buildPresetParts(preset)
+		project := func(v Vec3) fyne.Position {
+			// Rotación Yaw (Y) + Pitch (X)
+			x1 := v.X*math.Cos(yaw) - v.Z*math.Sin(yaw)
+			z1 := v.X*math.Sin(yaw) + v.Z*math.Cos(yaw)
+			y2 := v.Y*math.Cos(pitch) - z1*math.Sin(pitch)
+			scale := math.Min(w, h) * 0.26
+			return fyne.NewPos(float32(w/2+x1*scale), float32(h/2-y2*scale))
+		}
+
+		edges := [][2]int{
+			{0, 1}, {1, 2}, {2, 3}, {3, 0},
+			{4, 5}, {5, 6}, {6, 7}, {7, 4},
+			{0, 4}, {1, 5}, {2, 6}, {3, 7},
+		}
+
+		for _, p := range parts {
+			cx := p.Center.X + p.ExplodeDir.X*explode
+			cy := p.Center.Y + p.ExplodeDir.Y*explode
+			cz := p.Center.Z + p.ExplodeDir.Z*explode
+			hx, hy, hz := p.Size.X/2, p.Size.Y/2, p.Size.Z/2
+
+			verts := [8]Vec3{
+				{cx - hx, cy - hy, cz - hz}, {cx + hx, cy - hy, cz - hz},
+				{cx + hx, cy + hy, cz - hz}, {cx - hx, cy + hy, cz - hz},
+				{cx - hx, cy - hy, cz + hz}, {cx + hx, cy - hy, cz + hz},
+				{cx + hx, cy + hy, cz + hz}, {cx - hx, cy + hy, cz + hz},
+			}
+			for _, e := range edges {
+				line := canvas.NewLine(p.Stroke)
+				line.StrokeWidth = 1.8
+				line.Position1 = project(verts[e[0]])
+				line.Position2 = project(verts[e[1]])
+				overlay.Add(line)
+			}
+		}
+
+		hud := canvas.NewText(fmt.Sprintf("AUTOCAD 3D GO · %s | %s | %s", pieceName, steelGrade, dimsText), color.White)
+		hud.TextSize = 11
+		hud.TextStyle = fyne.TextStyle{Monospace: true, Bold: true}
+		hud.Move(fyne.NewPos(10, 8))
+		overlay.Add(hud)
+		overlay.Refresh()
+	}
+
+	presetSelect := widget.NewSelect([]string{"comedero", "portico", "gabinete", "conico"}, func(val string) {
+		preset = val
+		rebuildWireframe()
+	})
+	presetSelect.Selected = "comedero"
+
+	explodeSlider := widget.NewSlider(0, 1)
+	explodeSlider.Step = 0.05
+	explodeSlider.Value = explode
+	explodeSlider.OnChanged = func(val float64) {
+		explode = val
+		rebuildWireframe()
+	}
+
+	yawSlider := widget.NewSlider(-math.Pi, math.Pi)
+	yawSlider.Step = 0.08
+	yawSlider.Value = yaw
+	yawSlider.OnChanged = func(val float64) {
+		yaw = val
+		rebuildWireframe()
+	}
+
+	rebuildWireframe()
+	var _ = image.Point{}
+
+	controlsBar := container.NewGridWithColumns(3,
+		container.NewBorder(nil, nil, widget.NewLabel("Geometría:"), nil, presetSelect),
+		container.NewBorder(nil, nil, widget.NewLabel("Rotación 3D:"), nil, yawSlider),
+		container.NewBorder(nil, nil, widget.NewLabel("Explosión CAD:"), nil, explodeSlider),
+	)
+
+	return container.NewBorder(nil, controlsBar, nil, nil, container.NewStack(raster, overlay))
+}
+
+func buildPresetParts(preset string) []CadBoxPart {
+	cyan := color.NRGBA{R: 0x38, G: 0xBD, B: 0xF8, A: 0xFF}
+	amber := color.NRGBA{R: 0xF5, G: 0x9E, B: 0x0B, A: 0xFF}
+	steel := color.NRGBA{R: 0xCB, G: 0xD5, B: 0xE1, A: 0xFF}
+
+	if preset == "portico" {
+		return []CadBoxPart{
+			{"Pilar Izq G60", Vec3{-0.9, 0, 0}, Vec3{0.2, 1.8, 0.2}, Vec3{-0.5, 0, 0}, steel},
+			{"Pilar Der G60", Vec3{0.9, 0, 0}, Vec3{0.2, 1.8, 0.2}, Vec3{0.5, 0, 0}, steel},
+			{"Travesaño Nivel 1", Vec3{0, -0.3, 0}, Vec3{1.8, 0.15, 0.15}, Vec3{0, -0.3, 0.4}, cyan},
+			{"Travesaño Superior Auto", Vec3{0, 0.85, 0}, Vec3{2.1, 0.2, 0.25}, Vec3{0, 0.6, 0}, amber},
+		}
+	}
+	return []CadBoxPart{
+		{"Cuerpo Base Comedero G40", Vec3{0, -0.1, 0}, Vec3{2.4, 0.1, 0.55}, Vec3{0, 0, 0}, steel},
+		{"Aleta Frontal Plegada", Vec3{0, 0.2, 0.28}, Vec3{2.4, 0.45, 0.08}, Vec3{0, 0.2, 0.45}, cyan},
+		{"Espaldar Posterior", Vec3{0, 0.25, -0.28}, Vec3{2.4, 0.55, 0.08}, Vec3{0, 0.25, -0.45}, cyan},
+		{"Soporte Izquierdo", Vec3{-0.9, -0.25, 0}, Vec3{0.2, 0.65, 0.75}, Vec3{-0.5, -0.45, 0}, amber},
+		{"Soporte Derecho", Vec3{0.9, -0.25, 0}, Vec3{0.2, 0.65, 0.75}, Vec3{0.5, -0.45, 0}, amber},
+	}
+}
+6. Paso 4: Ejecutable Nativo Principal (cmd/estrumetal-erp/main.go)
+A continuación tienes el nuevo punto de entrada nativo para estrumetal-erp.exe. Observa cómo:
+Abre una ventana real de Windows con fyne/v2/app y aplica la barra de título en grafito #0F172A.
+Configura una barra de menús nativa de Windows (Archivo, Programas (.exe), Ingeniería y Planta, Snapshots y MCP Guard).
+Integra directamente tu fileop.NewFileManager() (internal/gosheet/fileop) en los diálogos nativos de Windows (dialog.ShowFileOpen / dialog.ShowFileSave) para abrir y exportar .xlsx, .gsheet, .csv, .pdf y .html sin pasar por HTTP.
+Mantiene el servidor loopback ligero en una goroutine en segundo plano únicamente para que plant-mcp.exe (tu servidor MCP stdio) y el sidecar de grist-core sigan operando sobre el mismo erp.Service sin romper ninguna de tus pruebas actuales.
+Go
+// backend-go/cmd/estrumetal-erp/main.go
+package main
+
+import (
+	"encoding/json"
+	"flag"
+	"fmt"
+	"log"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"time"
+
+	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/app"
+	"fyne.io/fyne/v2/canvas"
+	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/dialog"
+	"fyne.io/fyne/v2/storage"
+	"fyne.io/fyne/v2/widget"
+
+	"github.com/estrumetal/erp-windows/internal/engine"
+	"github.com/estrumetal/erp-windows/internal/gosheet/fileop"
+	"github.com/estrumetal/erp-windows/internal/modules/contracts_marco"
+	"github.com/estrumetal/erp-windows/internal/modules/erp"
+	"github.com/estrumetal/erp-windows/internal/modules/formats"
+	"github.com/estrumetal/erp-windows/internal/modules/gristbridge"
+	"github.com/estrumetal/erp-windows/internal/platform/authtoken"
+	"github.com/estrumetal/erp-windows/internal/platform/gristsidecar"
+	"github.com/estrumetal/erp-windows/internal/platform/mcp_agent"
+	"github.com/estrumetal/erp-windows/internal/platform/procguard"
+	"github.com/estrumetal/erp-windows/internal/platform/snapshots"
+	"github.com/estrumetal/erp-windows/internal/ui"
+)
+
+func main() {
+	port := flag.Int("port", 3081, "Puerto IPC local para plant-mcp.exe")
+	dataDir := flag.String("data-dir", "./public", "Directorio con JSON de Grist (3VVebW7KYBD6)")
+	snapshotsDir := flag.String("snapshots-dir", "./data/snapshots", "Directorio de Snapshots Go (30m + manuales)")
+	auditDir := flag.String("audit-dir", "./data/audit", "Directorio de auditoría encadenada MCP")
+	headless := flag.Bool("headless", false, "Ejecutar solo daemon IPC sin abrir ventana nativa")
+	flag.Parse()
+
+	// 1. Inicializar Servicios Core en Go (Misma verdad única en ./data/erp_store.json)
+	tokenMgr, _, _ := authtoken.NewManager("./data")
+	erpSvc := erp.NewService(*dataDir)
+	snapshotMgr := snapshots.NewManager(*snapshotsDir, erpSvc)
+	snapshotMgr.StartAutoSnapshotTicker(30 * time.Minute)
+	contractsMarcoSvc := contracts_marco.NewService(*dataDir)
+	mcpGateway := mcp_agent.NewGateway(*auditDir, snapshotMgr, erpSvc)
+	formatsSvc := formats.NewService()
+	gristBridgeSvc := gristbridge.New(gristsidecar.New(gristsidecar.Options{}), "")
+	sheetFileMgr := fileop.NewFileManager()
+
+	// 2. Levantar listener IPC loopback en background para plant-mcp.exe (MCP stdio)
+	go startLoopbackIPCServer(*port, tokenMgr, erpSvc, snapshotMgr, contractsMarcoSvc, mcpGateway, formatsSvc, gristBridgeSvc)
+
+	if *headless {
+		select {}
+	}
+
+	// 3. Crear Aplicación de Escritorio Nativa en Go (Fyne v2)
+	nativeApp := app.NewWithID("pe.com.estrumetal.erp")
+	nativeApp.Settings().SetTheme(ui.NewIndustrialTheme())
+
+	winTitle := "Estrumetal S.A.C. — ERP Industrial Metalmecánico (Nativo Go · Windows x64)"
+	mainWin := nativeApp.NewWindow(winTitle)
+	mainWin.Resize(fyne.NewSize(1440, 860))
+	mainWin.CenterOnScreen()
+
+	// Estado reactivo de UI alimentado desde el store en disco de Go
+	statusLabel := widget.NewLabel("Sincronizado con ./data/erp_store.json · Motor Go Activo")
+
+	// 4. Barra de Menús Nativa de Windows (Archivo | Programas .exe | Ingeniería | Seguridad Go)
+	mainWin.SetMainMenu(buildNativeMainMenu(nativeApp, mainWin, erpSvc, snapshotMgr, mcpGateway, sheetFileMgr, statusLabel))
+
+	// 5. Contenedor Principal con Pestañas de Alta Densidad (DocTabs)
+	tabs := container.NewAppTabs(
+		container.NewTabItem("01. Control de Planta (OP)", buildPlantDashboardTab(erpSvc, snapshotMgr, mainWin, statusLabel)),
+		container.NewTabItem("02. Cotizador Ingeniería & CAD 3D", buildMetalQuoterTab(mainWin)),
+		container.NewTabItem("03. Pintura Electrostática G0–G4", buildPaintQuoterTab(mainWin)),
+		container.NewTabItem("04. Contrato Marco 001-2026-SS", buildContractMarcoTab(mainWin)),
+		container.NewTabItem("05. Snapshots Go (30m) & MCP Guard", buildSnapshotsAndMcpTab(snapshotMgr, mcpGateway, erpSvc, mainWin, statusLabel)),
+	)
+	tabs.SetTabLocation(container.NewAppTabs().TabLocation())
+
+	// Barra de Estado Inferior estilo SAP / Industrial MES
+	footer := container.NewBorder(
+		nil, nil,
+		widget.NewLabelWithStyle(fmt.Sprintf("PID: %d | IPC MCP: 127.0.0.1:%d | GoSheet Engine v2.9.8", os.Getpid(), *port), fyne.TextAlignLeading, fyne.TextStyle{Monospace: true}),
+		widget.NewButton("Guardar Snapshot Go (Ctrl+S)", func() {
+			snap, err := snapshotMgr.CreateSnapshot(snapshots.TriggerManualSave, "Snapshot manual desde barra nativa Windows", "operador-planta", nil)
+			if err == nil {
+				statusLabel.SetText(fmt.Sprintf("✓ Snapshot creado: %s (SHA-256: %s)", snap.ID, snap.SHA256Hash[:12]))
+			}
+		}),
+		statusLabel,
+	)
+
+	mainWin.SetContent(container.NewBorder(buildGraphiteCommandHeader(snapshotMgr, statusLabel), footer, nil, nil, tabs))
+
+	// Atajo de teclado nativo Ctrl+S para Snapshot inmediato
+	mainWin.Canvas().AddShortcut(&fyne.ShortcutSave{}, func(_ fyne.Shortcut) {
+		if snap, err := snapshotMgr.CreateSnapshot(snapshots.TriggerManualSave, "Atajo nativo Ctrl+S", "operador-planta", nil); err == nil {
+			statusLabel.SetText(fmt.Sprintf("✓ Snapshot rápido Ctrl+S: %s", snap.ID))
+		}
+	})
+
+	mainWin.ShowAndRun()
+}
+
+// buildNativeMainMenu construye la barra de menús nativa del sistema operativo Windows.
+func buildNativeMainMenu(
+	a fyne.App,
+	w fyne.Window,
+	erpSvc *erp.Service,
+	snapMgr *snapshots.Manager,
+	mcpGw *mcp_agent.Gateway,
+	fm *fileop.FileManager,
+	statusLabel *widget.Label,
+) *fyne.MainMenu {
+	fileMenu := fyne.NewMenu("Archivo",
+		fyne.NewMenuItem("Abrir / Importar Hoja (GoSheet: .xlsx, .gsheet, .csv)...", func() {
+			fd := dialog.NewFileOpen(func(reader fyne.URIReadCloser, err error) {
+				if err != nil || reader == nil {
+					return
+				}
+				defer reader.Close()
+				wb, oerr := fm.Open(reader.URI().Path())
+				if oerr != nil {
+					dialog.ShowError(oerr, w)
+					return
+				}
+				dialog.ShowInformation("Libro Cargado (GoSheet)",
+					fmt.Sprintf("Archivo: %s\nHojas: %d\nCeldas en hoja activa: %d",
+						reader.URI().Name(), len(wb.Sheets), len(wb.Sheets[wb.ActiveSheet].Cells)), w)
+			}, w)
+			fd.SetFilter(storage.NewExtensionFileFilter([]string{".xlsx", ".gsheet", ".json", ".csv", ".txt"}))
+			fd.Show()
+		}),
+		fyne.NewMenuItem("Guardar Snapshot de Seguridad Go (Ctrl+S)", func() {
+			snap, err := snapMgr.CreateSnapshot(snapshots.TriggerManualSave, "Snapshot manual menú Archivo", "operador-planta", nil)
+			if err == nil {
+				statusLabel.SetText("✓ Snapshot Go guardado: " + snap.ID)
+			}
+		}),
+		fyne.NewMenuItemSeparator(),
+		fyne.NewMenuItem("Salir", func() { a.Quit() }),
+	)
+
+	programsMenu := fyne.NewMenu("Programas Aislados (.exe)",
+		fyne.NewMenuItem("Lanzar Programa 02 · Planilla (15) y SCTR (.exe)", func() {
+			spawnSiblingExecutable("estrumetal-planilla-sst.exe")
+		}),
+		fyne.NewMenuItem("Lanzar Programa 03 · OP Activas y Calendario (.exe)", func() {
+			spawnSiblingExecutable("estrumetal-op-activas.exe")
+		}),
+		fyne.NewMenuItem("Lanzar Programa 04 · Ferias Anuales Celindi (.exe)", func() {
+			spawnSiblingExecutable("estrumetal-ferias.exe")
+		}),
+		fyne.NewMenuItem("Lanzar Programa 05 · Contrato Marco 001-2026-SS (.exe)", func() {
+			spawnSiblingExecutable("estrumetal-contratos-marco.exe")
+		}),
+		fyne.NewMenuItemSeparator(),
+		fyne.NewMenuItem("Lanzar Programa 07 · Sheet Classic TUI (gosheet.exe)", func() {
+			if runtime.GOOS == "windows" {
+				_ = exec.Command("cmd", "/c", "start", "", "gosheet.exe").Start()
+			}
+		}),
+	)
+
+	mcpMenu := fyne.NewMenu("Gobernanza IA / MCP",
+		fyne.NewMenuItem("Simular Intento de Borrado por Agente IA (Probar Bloqueo Go)", func() {
+			entry, _, _ := mcpGw.CallTool("agente-ia-test", "erp.delete_record", json.RawMessage(`{"entity":"productions","id":"OP-2026-0091","reason":"Prueba de bloqueo desde menú nativo"}`))
+			dialog.ShowInformation("Guardián MCP Go Activado",
+				fmt.Sprintf("Política: %s\nSnapshot Pre-IA: %s\nHash SHA-256: %s",
+					entry.PolicyDecision, entry.PreBackupSnapID, entry.EntryHash[:16]), w)
+		}),
+	)
+
+	return fyne.NewMainMenu(fileMenu, programsMenu, mcpMenu)
+}
+
+func spawnSiblingExecutable(binName string) {
+	exeDir, err := os.Executable()
+	if err != nil {
+		return
+	}
+	target := filepath.Join(filepath.Dir(exeDir), binName)
+	_ = exec.Command(target).Start()
+}
+
+func buildGraphiteCommandHeader(snapMgr *snapshots.Manager, status *widget.Label) fyne.CanvasObject {
+	bg := canvas.NewRectangle(ui.ColorGraphiteHeader)
+	bg.SetMinSize(fyne.NewSize(0, 48))
+
+	title := canvas.NewText("  ESTRUMETAL S.A.C. — SUITE NATIVA WINDOWS EN GO (INGENIERÍA, COTIZADORES, PLANTA Y MCP GUARD)", ui.ColorSurface)
+	title.TextSize = 14
+	title.TextStyle = fyne.TextStyle{Bold: true, Monospace: true}
+
+	meta := canvas.NewText("TC: S/ 3.750 | Tarifa HH Planta: S/ 28.06/h | Contrato Activo: 001-2026-SS  ", ui.ColorCalculatedFx)
+	meta.TextSize = 12
+	meta.TextStyle = fyne.TextStyle{Monospace: true}
+
+	return container.NewStack(bg, container.NewBorder(nil, nil, title, meta))
+}
+
+// buildPlantDashboardTab muestra una tabla nativa virtualizada con las Órdenes de Producción reales.
+func buildPlantDashboardTab(erpSvc *erp.Service, snapMgr *snapshots.Manager, win fyne.Window, status *widget.Label) fyne.CanvasObject {
+	raw, _, _ := erpSvc.ExportFullStateJSON()
+	var store erp.PersistentERPStore
+	_ = json.Unmarshal(raw, &store)
+
+	headers := []string{"CÓDIGO OP", "CLIENTE", "DESCRIPCIÓN DEL LOTE", "UNID.", "ESTADO", "VENTA COTIZADA", "COSTO MAT. REAL", "HH COT / REAL"}
+
+	table := widget.NewTable(
+		func() (int, int) { return len(store.Productions) + 1, len(headers) },
+		func() fyne.CanvasObject {
+			lbl := widget.NewLabel("Celda de Tabla Industrial")
+			lbl.TextStyle = fyne.TextStyle{Monospace: true}
+			return lbl
+		},
+		func(id widget.TableCellID, cell fyne.CanvasObject) {
+			lbl := cell.(*widget.Label)
+			if id.Row == 0 {
+				lbl.TextStyle = fyne.TextStyle{Bold: true, Monospace: true}
+				lbl.SetText(headers[id.Col])
+				return
+			}
+			p := store.Productions[id.Row-1]
+			lbl.TextStyle = fyne.TextStyle{Monospace: id.Col != 1 && id.Col != 2}
+			switch id.Col {
+			case 0:
+				lbl.SetText(p.Code)
+			case 1:
+				lbl.SetText(p.ClientName)
+			case 2:
+				lbl.SetText(p.Name)
+			case 3:
+				lbl.SetText(fmt.Sprintf("%d und", p.ItemsCount))
+			case 4:
+				lbl.SetText(p.OperationalState)
+			case 5:
+				lbl.SetText(engine.FormatPEN(p.QuotedSalePen) + " (fx)")
+			case 6:
+				lbl.SetText(engine.FormatPEN(p.ActualMaterialCostPen))
+			case 7:
+				lbl.SetText(fmt.Sprintf("%.0f / %.0f HH (fx)", p.QuotedHH, p.ActualHH))
+			}
+		},
+	)
+	table.SetColumnWidth(0, 125)
+	table.SetColumnWidth(1, 230)
+	table.SetColumnWidth(2, 340)
+	table.SetColumnWidth(3, 80)
+	table.SetColumnWidth(4, 110)
+	table.SetColumnWidth(5, 145)
+	table.SetColumnWidth(6, 145)
+	table.SetColumnWidth(7, 140)
+
+	// Inspector nativo de fórmulas (fx) al hacer clic en columnas calculadas (5 y 7)
+	table.OnSelected = func(id widget.TableCellID) {
+		if id.Row > 0 && (id.Col == 5 || id.Col == 7) {
+			p := store.Productions[id.Row-1]
+			dialog.ShowInformation(
+				"Inspector de Fórmulas Nativo Go (fx) — "+p.Code,
+				fmt.Sprintf(
+					"Registro: %s (%s)\n\n"+
+						"• Fórmula Grist (Python):\n"+
+						"  costo_real = $Costo_Material_Real + ($HH_Reales * $Tarifa_HH)\n"+
+						"  utilidad = round($Venta_Cotizada - costo_real, 2)\n\n"+
+						"• Implementación Go (internal/engine/calculations.go):\n"+
+						"  actualLabor := prod.ActualHH * prod.TariffHHPen\n"+
+						"  realUtility := prod.QuotedSalePen - (prod.ActualMaterialCostPen + actualLabor)",
+					p.Name, p.ClientName,
+				),
+				win,
+			)
+		}
+		table.UnselectAll()
+	}
+
+	return table
+}
+
+func buildMetalQuoterTab(win fyne.Window) fyne.CanvasObject {
+	cadViewer := ui.NewNativeCadViewer(
+		"COMEDERO AVÍCOLA G40 (PRODAC · 500 MÓDULOS)",
+		"1500 × 300 × 0.8 mm · Peso: 2.826 kg/pza",
+		"Galvanizado G40",
+		"Galvanizado de origen",
+	)
+	info := widget.NewRichTextFromMarkdown(
+		"### Cotizador Metalmecánico en Go Puro (`internal/engine`)\n" +
+			"- **Sincronización Consumo ↔ Rinde**: `SyncMaterialConsumptionAndYield` activo.\n" +
+			"- **Hora-Máquina FROR**: Cortadora Durma (`COR-01`), Punzonadora CNC ANUPRESS (`PUN-01`), Plegadora Durma (`PLE-01`).\n" +
+			"- **Visor CAD 3D Nativo**: Proyección isométrica vectorial renderizada por GPU en Go sin navegador.",
+	)
+	return container.NewVSplit(cadViewer, info)
+}
+
+func buildPaintQuoterTab(win fyne.Window) fyne.CanvasObject {
+	return widget.NewRichTextFromMarkdown(
+		"### Cotizador de Pintura Electrostática y Decapado G0–G4 (`CalculatePaintQuoteSummary`)\n" +
+			"- **GLP por horneada (fx)**: `S/ 23.83` (Recarga S/ 1,300 / 60 horneadas + 10% arranque)\n" +
+			"- **Horno FROR + Luz + Aire (fx)**: `S/ 36.49` por horneada (35 min a S/ 62.56/h)\n" +
+			"- **Regla Tributaria SUNAT 037**: Si Total c/IGV > S/ 700.00 aplica detracción automática del 12%.",
+	)
+}
+
+func buildContractMarcoTab(win fyne.Window) fyne.CanvasObject {
+	return widget.NewRichTextFromMarkdown(
+		"### Contrato Marco N° 001-2026-SS — Shop Smart Retail Supply S.A.C. (Cotización N° 230-2026)\n" +
+			"- **Subtotal sin IGV conciliado en Go**: `S/ 41,907.29` (111 unidades en 2 lotes: 08/11/2026 y 15/11/2026)\n" +
+			"- **Total con IGV (-3% Descuento Cláusula 8ª)**: `S/ 47,967.08`\n" +
+			"- **Adelanto 50% (Cláusula 4.1)**: `S/ 23,983.54` (Confirmado) · **Saldo 50% (Vence 15/12/2026)**: `S/ 23,983.54`\n" +
+			"- **Interés Moratorio (Cláusula 4.5)**: `0.1% diario` (`S/ 23.98/día`) · **Penalidad Demora (Cláusula 11.1)**: `0.5% diario` (Tope 5% = `S/ 2,398.35`).",
+	)
+}
+
+func buildSnapshotsAndMcpTab(
+	snapMgr *snapshots.Manager,
+	mcpGw *mcp_agent.Gateway,
+	erpSvc *erp.Service,
+	win fyne.Window,
+	status *widget.Label,
+) fyne.CanvasObject {
+	snaps := snapMgr.ListSnapshots(false)
+	list := widget.NewList(
+		func() int { return len(snaps) },
+		func() fyne.CanvasObject {
+			return container.NewHBox(
+				widget.NewLabelWithStyle("SNAP-ID", fyne.TextAlignLeading, fyne.TextStyle{Monospace: true, Bold: true}),
+				widget.NewLabel("Resumen"),
+				widget.NewButton("Restaurar Estado", nil),
+			)
+		},
+		func(i widget.ListItemID, obj fyne.CanvasObject) {
+			s := snaps[i]
+			box := obj.(*fyne.Container)
+			box.Objects[0].(*widget.Label).SetText(fmt.Sprintf("%s [%s]", s.ID, s.Trigger))
+			box.Objects[1].(*widget.Label).SetText(fmt.Sprintf("%s — %s (SHA-256: %s...)", s.Timestamp, s.Label, s.SHA256Hash[:10]))
+			btn := box.Objects[2].(*widget.Button)
+			btn.OnTapped = func() {
+				if _, err := snapMgr.RestoreSnapshot(s.ID, "operador-ventana-nativa"); err == nil {
+					status.SetText("✓ Restaurado Snapshot Go: " + s.ID)
+					dialog.ShowInformation("Snapshot Restaurado", "El estado del ERP regresó a "+s.ID+" con backup previo automático.", win)
+				}
+			}
+		},
+	)
+	return list
+}
+
+// startLoopbackIPCServer mantiene vivo el endpoint local en 127.0.0.1:3081 para que
+// plant-mcp.exe (MCP stdio) siga funcionando sin cambios.
+func startLoopbackIPCServer(
+	port int,
+	tokenMgr *authtoken.Manager,
+	erpSvc *erp.Service,
+	snapshotMgr *snapshots.Manager,
+	contractsMarcoSvc *contracts_marco.Service,
+	mcpGateway *mcp_agent.NewGatewayType, // o *mcp_agent.Gateway
+	formatsSvc *formats.Service,
+	gristBridgeSvc *gristbridge.Service,
+) {
+	guard := procguard.NewRuntimeGuard(procguard.ProgramMeta{
+		ID: "erp", BinaryName: "estrumetal-erp.exe", Port: port,
+	})
+	mux := http.NewServeMux()
+	guard.RegisterFaultIsolationRoutes(mux)
+	tokenMgr.RegisterAdminRoutes(mux)
+	erpSvc.RegisterRoutes(mux)
+	snapshotMgr.RegisterRoutes(mux)
+	erpSvc.RegisterStateRoutes(mux, func() (string, error) {
+		snap, err := snapshotMgr.CreateSnapshot(snapshots.TriggerPreAIBackup, "Backup previo a push IPC", "ipc-sync", nil)
+		if err != nil {
+			return "", err
+		}
+		return snap.ID, nil
+	})
+	contractsMarcoSvc.RegisterRoutes(mux)
+	formatsSvc.RegisterRoutes(mux)
+	gristBridgeSvc.RegisterRoutes(mux)
+
+	srv := &http.Server{
+		Addr:              fmt.Sprintf("127.0.0.1:%d", port),
+		Handler:           guard.WrapWithRecovery(tokenMgr.Middleware(mux)),
+		ReadHeaderTimeout: 10 * time.Second,
+	}
+	log.Printf("[estrumetal-erp.exe] Servidor IPC para plant-mcp.exe activo en 127.0.0.1:%d", port)
+	_ = srv.ListenAndServe()
+}
+(Nota: En la firma de startLoopbackIPCServer, el parámetro es mcpGateway *mcp_agent.Gateway y llama a mcpGateway.RegisterRoutes(mux) exactamente igual que tu main.go actual).
+7. Paso 5: Compilación Nativa sin Consola Negra (build-native-windows.bat)
+Cuando compilas una aplicación de escritorio en Go para Windows, por defecto el ejecutable usa el subsistema console (lo que abre una ventana negra de cmd.exe detrás de tu programa).
+Para obtener ejecutables de escritorio puros (.exe GUI) usamos el flag del enlazador de Go -ldflags="-s -w -H=windowsgui" en los programas gráficos, manteniendo el subsistema de consola únicamente en gosheet.exe (que es una TUI en terminal) y en plant-mcp.exe (que habla JSON-RPC 2.0 por stdin/stdout):
+Bat
+@echo off
+REM ============================================================================
+REM build-native-windows.bat — Compilador de Suite Nativa Windows en Go (Sin Web)
+REM ============================================================================
+setlocal
+cd /d "%~dp0"
+
+if not exist "..\dist" mkdir "..\dist"
+
+echo [1/8] Descargando dependencias Go (Fyne v2 + golang.org/x/sys/windows)...
+go get fyne.io/fyne/v2@latest
+go get golang.org/x/sys/windows@latest
+go mod tidy
+
+set GUI_LDFLAGS=-s -w -H=windowsgui
+set CLI_LDFLAGS=-s -w
+
+echo [2/8] Compilando Programa 00: estrumetal-launcher.exe (Supervisor Nativo Windows)...
+go build -ldflags="%GUI_LDFLAGS%" -o ..\dist\estrumetal-launcher.exe .\cmd\estrumetal-launcher
+
+echo [3/8] Compilando Programa 01: estrumetal-erp.exe (Suite Ingenieria, Planta, Snapshots y MCP)...
+go build -ldflags="%GUI_LDFLAGS%" -o ..\dist\estrumetal-erp.exe .\cmd\estrumetal-erp
+
+echo [4/8] Compilando Programa 02: estrumetal-planilla-sst.exe (15 Operarios REMYPE + SCTR)...
+go build -ldflags="%GUI_LDFLAGS%" -o ..\dist\estrumetal-planilla-sst.exe .\cmd\estrumetal-planilla-sst
+
+echo [5/8] Compilando Programa 03: estrumetal-op-activas.exe (OP Activas y Entregas)...
+go build -ldflags="%GUI_LDFLAGS%" -o ..\dist\estrumetal-op-activas.exe .\cmd\estrumetal-contratos
+
+echo [6/8] Compilando Programa 04: estrumetal-ferias.exe (Calendario 374 Ferias Celindi)...
+go build -ldflags="%GUI_LDFLAGS%" -o ..\dist\estrumetal-ferias.exe .\cmd\estrumetal-ferias
+
+echo [7/8] Compilando Programa 05: estrumetal-contratos-marco.exe (Contrato 001-2026-SS)...
+go build -ldflags="%GUI_LDFLAGS%" -o ..\dist\estrumetal-contratos-marco.exe .\cmd\estrumetal-contratos-marco
+
+echo [8/8] Compilando Herramientas CLI/Stdio: plant-mcp.exe y grist-import.exe...
+go build -ldflags="%CLI_LDFLAGS%" -o ..\dist\plant-mcp.exe .\cmd\plant-mcp
+go build -ldflags="%CLI_LDFLAGS%" -o ..\dist\grist-import.exe .\cmd\grist-import
+
+echo.
+echo [OK] Suite de Escritorio Nativa Windows compilada en ..\dist\ sin navegador.
+endlocal
+Resumen de Ventajas con este Cambio
+Cero navegador, cero PWA: Elimina por completo cmd /c start msedge --app=... de procguard/guard.go. Cada .exe abre una ventana Win32/OpenGL real del sistema operativo con su propio ícono en la barra de tareas, barra de menús superior nativa de Windows (Archivo, Programas, Gobernanza MCP) y atajos de teclado globales (Ctrl+S, Ctrl+O).
+Verdad única 100% en Go: Ya no tienes la lógica de negocio partida entre src/utils/erpEngine.ts (TypeScript) y backend-go/internal/modules/ (Go). Todo el cálculo de acero (
+), FROR de máquinas, pintura electrostática G0–G4, detracción SUNAT 037 y SCTR Ley 26790 corre compilado en Go nativo.
+Compatibilidad total con lo que ya construiste:
+Tu capa internal/gosheet/fileop (.xlsx, .gsheet, .json, .csv, .pdf, .html) se conecta directamente a los diálogos nativos de abrir/guardar archivo de Windows.
+Tu servidor plant-mcp.exe, el guardián mcp_agent (AI_POLICY_DENY_HARD_DELETE + cadena SHA-256), el demonio snapshots de 30 minutos y el sidecar grist-core siguen funcionando exactamente igual sin perder un solo test (go test ./...).

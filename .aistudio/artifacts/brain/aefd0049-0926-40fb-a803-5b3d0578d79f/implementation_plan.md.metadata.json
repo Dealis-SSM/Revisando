@@ -1,0 +1,6 @@
+{
+  "summary": "Plan de implementacion del Cotizador Reutilizable de Servicio de Fabricacion de Mallas Avicolas (Pisos y Techos) dentro del modulo Costeo & Cotizaciones, precargado con el pedido real de 484 pisos y 484 techos (cronometraje real de Geiser Jue 10:30 a Lun 15:30 = 26.5 h para 250 pisos, 130 techos/dia), switches configurables para todo el flujo de maquila, costeo Economico Completo vs Piso de Caja para las tejedoras hechizas 2011 (energia penalizada, barras de cobre, reserva de reposicion y estadia m2 VES), comparador de subida de precios contra tarifa actual con margen 35%-50%, envio al Emisor y exportacion PDF.",
+  "updatedAt": "2026-11-25T19:17:32.665330836Z",
+  "requestFeedback": true,
+  "userFacing": true
+}
