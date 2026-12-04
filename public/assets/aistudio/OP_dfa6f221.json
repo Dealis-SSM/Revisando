@@ -1,0 +1,1361 @@
+{
+  "meta": {
+    "archivo_origen": "OP.xlsx",
+    "generado": "2026-11-12T14:21:12",
+    "hojas": [
+      "OP 097",
+      "OP 098",
+      "OP 100",
+      "OP 101",
+      "OP 102",
+      "OP 103",
+      "OP 105",
+      "OP 106",
+      "OP 107",
+      "OP 108",
+      "OP 109",
+      "OP 110",
+      "OP 111",
+      "OP 112",
+      "OP 113",
+      "OP 114",
+      "OP 115",
+      "OP 116",
+      "OP 117",
+      "OP 118",
+      "OP 119",
+      "OP 120",
+      "OP 121",
+      "OP 122",
+      "OP 123"
+    ],
+    "cantidad_ops": 25,
+    "cantidad_items_total": 90,
+    "numeracion_faltante": [
+      "099",
+      "104"
+    ],
+    "criterio": "Una OP por hoja, tomando solo el bloque izquierdo B-F 'ORIGINAL · ADMINISTRACIÓN'. El bloque derecho G-J 'COPIA · PRODUCCIÓN' se descarta. Se conserva el rotulo de la hoja (B1) y todo el bloque original.",
+    "convenciones": {
+      "hoja": "nombre de la pagina/pestaña del libro, tal cual Excel",
+      "emision/entrega/inicio": "ISO YYYY-MM-DD; si la celda era texto se deja el texto",
+      "cantidad": "tal cual la celda; null si esta vacia",
+      "notas": "renglones sueltos debajo de un item (color, medida, aclaracion)",
+      "firmas": "jefe de produccion, administracion y sus cargos"
+    }
+  },
+  "ops": [
+    {
+      "hoja": "OP 097",
+      "numero_op": "97",
+      "anio": 2026,
+      "titulo": "ORDEN DE PRODUCCIÓN N° 097-2026",
+      "cliente": "MOBILIA",
+      "emision": "2026-08-16",
+      "trabajo": "FABRICACIÓN",
+      "pedido": "S02653",
+      "area": "MALLAS",
+      "detalle_area": null,
+      "entrega": "2026-09-23",
+      "inicio": null,
+      "items": [
+        {
+          "item": 1,
+          "producto": "BARANDILLA 100*50",
+          "um": "UND",
+          "cantidad": 4,
+          "notas": []
+        },
+        {
+          "item": 2,
+          "producto": "GANCHO DE 300MM C/ETIQUETA",
+          "um": "UND",
+          "cantidad": 32,
+          "notas": []
+        },
+        {
+          "item": 3,
+          "producto": "CANASTILLA DE 450MM",
+          "um": "UND",
+          "cantidad": 4,
+          "notas": []
+        },
+        {
+          "item": 4,
+          "producto": "MESA 0.80X1.20X0.80 CON BANDEJA Y GARRUCHAS 0.40X 0.39",
+          "um": "UND",
+          "cantidad": 4,
+          "notas": []
+        },
+        {
+          "item": 5,
+          "producto": "MESA 0.80X1.20X0.80 CON BANDEJA Y GARRUCHAS 0.40X 0.40",
+          "um": "UND",
+          "cantidad": 4,
+          "notas": []
+        },
+        {
+          "item": 6,
+          "producto": "SEPARADOR DE CANASTILLA DE 450MM",
+          "um": "UND",
+          "cantidad": 24,
+          "notas": []
+        },
+        {
+          "item": 7,
+          "producto": "CASETA METALICA 2.0MM",
+          "um": "UND",
+          "cantidad": 48,
+          "notas": []
+        },
+        {
+          "item": 8,
+          "producto": "EXHIBIDOR DE PLATOS GRANDES",
+          "um": "UND",
+          "cantidad": 8,
+          "notas": []
+        },
+        {
+          "item": 9,
+          "producto": "EXHIBIDOR DE PLATOS PEQUEÑOS",
+          "um": "UND",
+          "cantidad": 10,
+          "notas": []
+        }
+      ],
+      "notas_sueltas": [],
+      "observaciones": null,
+      "observaciones_extra": [],
+      "firmas": [
+        "JORGE TORRES / ALEXANDER MEJÍA",
+        "JOSUE CIEZA",
+        "Jefe de Producción",
+        "Administración"
+      ],
+      "rotulo": "ORIGINAL · ADMINISTRACIÓN"
+    },
+    {
+      "hoja": "OP 098",
+      "numero_op": "98",
+      "anio": 2026,
+      "titulo": "ORDEN DE PRODUCCIÓN N° 098-2026",
+      "cliente": "MOBILIA",
+      "emision": "2026-08-21",
+      "trabajo": "FABRICACIÓN",
+      "pedido": "S02692",
+      "area": "MALLAS",
+      "detalle_area": null,
+      "entrega": "2026-09-25",
+      "inicio": null,
+      "items": [
+        {
+          "item": 1,
+          "producto": "GANCHO DE 250MM C/ETIQUETA",
+          "um": "UND",
+          "cantidad": 20,
+          "notas": []
+        },
+        {
+          "item": 2,
+          "producto": "BARANDILLA 100X50",
+          "um": "UND",
+          "cantidad": 2,
+          "notas": []
+        },
+        {
+          "item": 3,
+          "producto": "MESA CABECERAS COCINA 1.50 X 0.40 PEQUEÑA",
+          "um": "UND",
+          "cantidad": 16,
+          "notas": []
+        },
+        {
+          "item": 4,
+          "producto": "MESA CABECERAS COCINA 1.50 X 0.41 GRANDE",
+          "um": "UND",
+          "cantidad": 16,
+          "notas": []
+        },
+        {
+          "item": 5,
+          "producto": "GANCHO PARA BLISTER",
+          "um": "UND",
+          "cantidad": 88,
+          "notas": []
+        },
+        {
+          "item": 6,
+          "producto": "MALLA CANASTILLA CUERPO",
+          "um": "UND",
+          "cantidad": 2,
+          "notas": []
+        },
+        {
+          "item": 7,
+          "producto": "MALLA CANASTILLA CABECERA",
+          "um": "UND",
+          "cantidad": 1,
+          "notas": []
+        },
+        {
+          "item": 8,
+          "producto": "SEPARADOR CANASTILLA CUERPO",
+          "um": "UND",
+          "cantidad": 2,
+          "notas": []
+        },
+        {
+          "item": 9,
+          "producto": "SEPARADOR CANASTILLA CABECERA",
+          "um": "UND",
+          "cantidad": 2,
+          "notas": []
+        }
+      ],
+      "notas_sueltas": [],
+      "observaciones": null,
+      "observaciones_extra": [],
+      "firmas": [
+        "JORGE TORRES / ALEXANDER MEJÍA",
+        "JOSUE CIEZA",
+        "Jefe de Producción",
+        "Administración"
+      ],
+      "rotulo": "ORIGINAL · ADMINISTRACIÓN"
+    },
+    {
+      "hoja": "OP 100",
+      "numero_op": "100",
+      "anio": 2026,
+      "titulo": "ORDEN DE PRODUCCIÓN N° 100-2026",
+      "cliente": "MOBILIA",
+      "emision": "2026-09-23",
+      "trabajo": "FABRICACIÓN",
+      "pedido": "S02681",
+      "area": "MALLAS",
+      "detalle_area": null,
+      "entrega": "2026-09-29",
+      "inicio": null,
+      "items": [
+        {
+          "item": 1,
+          "producto": "CESTO CONTINUO 0.30X1.00X0.60",
+          "um": "UND",
+          "cantidad": 8,
+          "notas": []
+        },
+        {
+          "item": 2,
+          "producto": "CESTO CONTINUO 0.30X1.20X0.60",
+          "um": "UND",
+          "cantidad": 28,
+          "notas": []
+        },
+        {
+          "item": 3,
+          "producto": "CESTO CONTINUO 0.30X1.30X0.60",
+          "um": "UND",
+          "cantidad": 4,
+          "notas": []
+        },
+        {
+          "item": 4,
+          "producto": "COLGADOR A BC CON PORTAPRECIO 0.60",
+          "um": "UND",
+          "cantidad": 27,
+          "notas": []
+        },
+        {
+          "item": 5,
+          "producto": "COLGADOR A BC CON PORTAPRECIO 300",
+          "um": "UND",
+          "cantidad": 42,
+          "notas": []
+        },
+        {
+          "item": 6,
+          "producto": "COLGADOR A FR CON PORTAPRECIO 150",
+          "um": "UND",
+          "cantidad": 200,
+          "notas": []
+        },
+        {
+          "item": 7,
+          "producto": "COLGADOR MALLA CROSS CON PRTPRC 150",
+          "um": "UND",
+          "cantidad": 44,
+          "notas": []
+        },
+        {
+          "item": 8,
+          "producto": "COLGADORES A FP CON PORTAPRECIO 0.50",
+          "um": "UND",
+          "cantidad": 30,
+          "notas": []
+        },
+        {
+          "item": 9,
+          "producto": "EXH DE HERRAMIENTAS",
+          "um": "UND",
+          "cantidad": 24,
+          "notas": []
+        },
+        {
+          "item": 10,
+          "producto": "EXH DE ZAPATOS",
+          "um": "UND",
+          "cantidad": 20,
+          "notas": []
+        },
+        {
+          "item": 11,
+          "producto": "GANCHO SIMPLE BC 200 T15",
+          "um": "UND",
+          "cantidad": 308,
+          "notas": []
+        },
+        {
+          "item": 12,
+          "producto": "GANCHO SIMPLE BC 150 T16",
+          "um": "UND",
+          "cantidad": 590,
+          "notas": []
+        },
+        {
+          "item": 13,
+          "producto": "MALLA CROSS ALT 2.50 X ANCHO 0.80",
+          "um": "UND",
+          "cantidad": 6,
+          "notas": []
+        },
+        {
+          "item": 14,
+          "producto": "MALLA CROSS ALT 1.00 X ANCHO 0.70",
+          "um": "UND",
+          "cantidad": 2,
+          "notas": []
+        },
+        {
+          "item": 15,
+          "producto": "MALLA CROSS ALT 1.00 X ANCHO 0.80",
+          "um": "UND",
+          "cantidad": 2,
+          "notas": []
+        },
+        {
+          "item": 16,
+          "producto": "MALLA CROSS ALT 2.20 X ANCHO 0.80",
+          "um": "UND",
+          "cantidad": 19,
+          "notas": []
+        },
+        {
+          "item": 17,
+          "producto": "MALLA CROSS ALT 2.20 X ANCHO 1.05",
+          "um": "UND",
+          "cantidad": 3,
+          "notas": []
+        },
+        {
+          "item": 18,
+          "producto": "MALLA CROSS ALT 2.50 X ANCHO 0.60",
+          "um": "UND",
+          "cantidad": 1,
+          "notas": []
+        },
+        {
+          "item": 19,
+          "producto": "PERROQUET BC PARA DISCO 200",
+          "um": "UND",
+          "cantidad": 80,
+          "notas": []
+        },
+        {
+          "item": 20,
+          "producto": "SEPARADOR CESTO CONTINUO 0.60",
+          "um": "UND",
+          "cantidad": 152,
+          "notas": []
+        },
+        {
+          "item": 21,
+          "producto": "SEPARADOR TIPO LANZA BC 0.70",
+          "um": "UND",
+          "cantidad": 36,
+          "notas": []
+        },
+        {
+          "item": 22,
+          "producto": "SEPARADOR VIGA TIPO LANZA 0.90",
+          "um": "UND",
+          "cantidad": 28,
+          "notas": []
+        }
+      ],
+      "notas_sueltas": [],
+      "observaciones": null,
+      "observaciones_extra": [],
+      "firmas": [
+        "JORGE TORRES / ALEXANDER MEJÍA",
+        "JOSUE CIEZA",
+        "Jefe de Producción",
+        "Administración"
+      ],
+      "rotulo": "ORIGINAL · ADMINISTRACIÓN"
+    },
+    {
+      "hoja": "OP 101",
+      "numero_op": "101",
+      "anio": 2026,
+      "titulo": "ORDEN DE PRODUCCIÓN N° 101-2026",
+      "cliente": "MOBILIA",
+      "emision": "2026-09-23",
+      "trabajo": "FABRICACIÓN",
+      "pedido": "S02654",
+      "area": "MALLAS",
+      "detalle_area": null,
+      "entrega": "2026-09-25",
+      "inicio": null,
+      "items": [
+        {
+          "item": 1,
+          "producto": "C CONTINUO 8 SEP 0.30X1.30X0.80(9SEP)",
+          "um": "UND",
+          "cantidad": 2,
+          "notas": []
+        },
+        {
+          "item": 2,
+          "producto": "SEPARADOR C CONTINUO 8 SEP 0.30X1.30X0.80(9SEP)",
+          "um": "UND",
+          "cantidad": 18,
+          "notas": []
+        },
+        {
+          "item": 3,
+          "producto": "C CONTINUO 8 SEP 0.30X1.30X0.60(9SEP)",
+          "um": "UND",
+          "cantidad": 6,
+          "notas": []
+        },
+        {
+          "item": 4,
+          "producto": "SEPARADOR C CONTINUO 8 SEP 0.30X1.30X0.60(9SEP)",
+          "um": "UND",
+          "cantidad": 54,
+          "notas": []
+        },
+        {
+          "item": 5,
+          "producto": "COLGADOR A BC CON PORTAPRECIO 150",
+          "um": "UND",
+          "cantidad": 14,
+          "notas": []
+        },
+        {
+          "item": 6,
+          "producto": "MALLA CROSS ALT 1.80 X ANCHO 0.60",
+          "um": "UND",
+          "cantidad": 2,
+          "notas": []
+        },
+        {
+          "item": 7,
+          "producto": "PANEL PERF A BC ANCHO 1.00 X ALTO 0.40 (GANCHO)",
+          "um": "UND",
+          "cantidad": 160,
+          "notas": []
+        }
+      ],
+      "notas_sueltas": [],
+      "observaciones": null,
+      "observaciones_extra": [],
+      "firmas": [
+        "JORGE TORRES / ALEXANDER MEJÍA",
+        "JOSUE CIEZA",
+        "Jefe de Producción",
+        "Administración"
+      ],
+      "rotulo": "ORIGINAL · ADMINISTRACIÓN"
+    },
+    {
+      "hoja": "OP 102",
+      "numero_op": "102",
+      "anio": 2026,
+      "titulo": "ORDEN DE PRODUCCIÓN N° 102-2026",
+      "cliente": "MOBILIA",
+      "emision": "2026-09-23",
+      "trabajo": "FABRICACIÓN",
+      "pedido": "S02738",
+      "area": "MALLAS",
+      "detalle_area": null,
+      "entrega": "2026-09-26",
+      "inicio": null,
+      "items": [
+        {
+          "item": 1,
+          "producto": "EXH DE HERRAMIENTAS BAJO C-FCH 0.10X0.10",
+          "um": "UND",
+          "cantidad": 89,
+          "notas": []
+        },
+        {
+          "item": 2,
+          "producto": "COLG REGULABLES INVERTIDO A BC -20CM",
+          "um": "UND",
+          "cantidad": 108,
+          "notas": []
+        },
+        {
+          "item": 3,
+          "producto": "COLG REGULABLES LARGO A BC -20 CM",
+          "um": "UND",
+          "cantidad": 676,
+          "notas": []
+        }
+      ],
+      "notas_sueltas": [],
+      "observaciones": null,
+      "observaciones_extra": [],
+      "firmas": [
+        "JORGE TORRES / ALEXANDER MEJÍA",
+        "JOSUE CIEZA",
+        "Jefe de Producción",
+        "Administración"
+      ],
+      "rotulo": "ORIGINAL · ADMINISTRACIÓN"
+    },
+    {
+      "hoja": "OP 103",
+      "numero_op": "103",
+      "anio": 2026,
+      "titulo": "ORDEN DE PRODUCCIÓN N° 103-2026",
+      "cliente": "MOBILIA",
+      "emision": "2026-09-23",
+      "trabajo": "FABRICACIÓN",
+      "pedido": "S02738",
+      "area": "MALLAS",
+      "detalle_area": null,
+      "entrega": "2026-10-05",
+      "inicio": null,
+      "items": [
+        {
+          "item": 1,
+          "producto": "SEPARADORES DE CHECKOUT CANASTILLA ALTA",
+          "um": "UND",
+          "cantidad": 80,
+          "notas": []
+        },
+        {
+          "item": 2,
+          "producto": "CHECKOUT CANASTILLA ALTA",
+          "um": "UND",
+          "cantidad": 40,
+          "notas": []
+        }
+      ],
+      "notas_sueltas": [],
+      "observaciones": null,
+      "observaciones_extra": [],
+      "firmas": [
+        "JORGE TORRES / ALEXANDER MEJÍA",
+        "JOSUE CIEZA",
+        "Jefe de Producción",
+        "Administración"
+      ],
+      "rotulo": "ORIGINAL · ADMINISTRACIÓN"
+    },
+    {
+      "hoja": "OP 105",
+      "numero_op": "105",
+      "anio": 2026,
+      "titulo": "ORDEN DE PRODUCCIÓN N° 105-2026",
+      "cliente": "MOBILIA",
+      "emision": "2026-09-24",
+      "trabajo": "FABRICACIÓN",
+      "pedido": "S02740-S02746",
+      "area": "MALLAS",
+      "detalle_area": null,
+      "entrega": "2026-10-03",
+      "inicio": null,
+      "items": [
+        {
+          "item": 1,
+          "producto": "COLGADOR A BC CON PORTAPRECIO 0.30M",
+          "um": "UND",
+          "cantidad": 34,
+          "notas": []
+        },
+        {
+          "item": 2,
+          "producto": "COLGADOR A BC CON PORTAPRECIO 0.40M",
+          "um": "UND",
+          "cantidad": 174,
+          "notas": []
+        },
+        {
+          "item": 3,
+          "producto": "COLGADOR A BC CON PORTAPRECIO 0.50M",
+          "um": "UND",
+          "cantidad": 10,
+          "notas": []
+        },
+        {
+          "item": 4,
+          "producto": "COLGADOR A BC CON PORTAPRECIO 0.60M",
+          "um": "UND",
+          "cantidad": 556,
+          "notas": []
+        },
+        {
+          "item": 5,
+          "producto": "GANCHO PEROQUET",
+          "um": "UND",
+          "cantidad": 2952,
+          "notas": []
+        }
+      ],
+      "notas_sueltas": [],
+      "observaciones": null,
+      "observaciones_extra": [],
+      "firmas": [
+        "JORGE TORRES / ALEXANDER MEJÍA",
+        "JOSUE CIEZA",
+        "Jefe de Producción",
+        "Administración"
+      ],
+      "rotulo": "ORIGINAL · ADMINISTRACIÓN"
+    },
+    {
+      "hoja": "OP 106",
+      "numero_op": "106",
+      "anio": 2026,
+      "titulo": "ORDEN DE PRODUCCIÓN N° 106-2026",
+      "cliente": "MOBILIA",
+      "emision": "2026-09-24",
+      "trabajo": "FABRICACIÓN",
+      "pedido": "S02756",
+      "area": "MALLAS",
+      "detalle_area": null,
+      "entrega": "2026-09-26",
+      "inicio": null,
+      "items": [
+        {
+          "item": 1,
+          "producto": "COLGADORES REGULABLES LARGO A BC -20 CM",
+          "um": "UND",
+          "cantidad": 200,
+          "notas": []
+        }
+      ],
+      "notas_sueltas": [],
+      "observaciones": null,
+      "observaciones_extra": [],
+      "firmas": [
+        "JORGE TORRES / ALEXANDER MEJÍA",
+        "JOSUE CIEZA",
+        "Jefe de Producción",
+        "Administración"
+      ],
+      "rotulo": "ORIGINAL · ADMINISTRACIÓN"
+    },
+    {
+      "hoja": "OP 107",
+      "numero_op": "107",
+      "anio": 2026,
+      "titulo": "ORDEN DE PRODUCCIÓN N° 107-2026",
+      "cliente": "MOBILIA",
+      "emision": "2026-09-25",
+      "trabajo": "FABRICACIÓN",
+      "pedido": "S02728",
+      "area": "MALLAS",
+      "detalle_area": null,
+      "entrega": "2026-09-26",
+      "inicio": null,
+      "items": [
+        {
+          "item": 1,
+          "producto": "GANCHO PERROQUET",
+          "um": "UND",
+          "cantidad": 648,
+          "notas": []
+        }
+      ],
+      "notas_sueltas": [],
+      "observaciones": null,
+      "observaciones_extra": [],
+      "firmas": [
+        "JORGE TORRES / ALEXANDER MEJÍA",
+        "JOSUE CIEZA",
+        "Jefe de Producción",
+        "Administración"
+      ],
+      "rotulo": "ORIGINAL · ADMINISTRACIÓN"
+    },
+    {
+      "hoja": "OP 108",
+      "numero_op": "108",
+      "anio": 2026,
+      "titulo": "ORDEN DE PRODUCCIÓN N° 108-2026",
+      "cliente": "MOBILIA",
+      "emision": "2026-09-25",
+      "trabajo": "FABRICACIÓN",
+      "pedido": "S02761",
+      "area": "MALLAS",
+      "detalle_area": null,
+      "entrega": "2026-10-05",
+      "inicio": null,
+      "items": [
+        {
+          "item": 1,
+          "producto": "SEPARADORES DE CANASTILLAS",
+          "um": "UND",
+          "cantidad": 720,
+          "notas": []
+        },
+        {
+          "item": 2,
+          "producto": "CANASTILLAS",
+          "um": "UND",
+          "cantidad": 360,
+          "notas": []
+        }
+      ],
+      "notas_sueltas": [],
+      "observaciones": null,
+      "observaciones_extra": [],
+      "firmas": [
+        "JORGE TORRES / ALEXANDER MEJÍA",
+        "JOSUE CIEZA",
+        "Jefe de Producción",
+        "Administración"
+      ],
+      "rotulo": "ORIGINAL · ADMINISTRACIÓN"
+    },
+    {
+      "hoja": "OP 109",
+      "numero_op": "109",
+      "anio": 2026,
+      "titulo": "ORDEN DE PRODUCCIÓN N° 109-2026",
+      "cliente": "Armando",
+      "emision": "2026-09-25",
+      "trabajo": "FABRICACIÓN",
+      "pedido": null,
+      "area": "MALLAS",
+      "detalle_area": null,
+      "entrega": "2026-11-15",
+      "inicio": null,
+      "items": [
+        {
+          "item": 1,
+          "producto": "MODULOS DE POSTURA DOS NIVELES.",
+          "um": "UND",
+          "cantidad": 124,
+          "notas": [
+            "4 FILAS"
+          ]
+        }
+      ],
+      "notas_sueltas": [
+        {
+          "fila": 10,
+          "celda": "C10",
+          "texto": "4 FILAS"
+        }
+      ],
+      "observaciones": null,
+      "observaciones_extra": [],
+      "firmas": [
+        "JORGE TORRES / ALEXANDER MEJÍA",
+        "JOSUE CIEZA",
+        "Jefe de Producción",
+        "Administración"
+      ],
+      "rotulo": "ORIGINAL · ADMINISTRACIÓN"
+    },
+    {
+      "hoja": "OP 110",
+      "numero_op": "110",
+      "anio": 2026,
+      "titulo": "ORDEN DE PRODUCCIÓN N° 110-2026",
+      "cliente": "Juan Gutierrez",
+      "emision": "2026-09-25",
+      "trabajo": "FABRICACIÓN",
+      "pedido": null,
+      "area": "MALLAS",
+      "detalle_area": null,
+      "entrega": "2026-10-05",
+      "inicio": null,
+      "items": [
+        {
+          "item": 1,
+          "producto": "Pisos superiores levante",
+          "um": "UND",
+          "cantidad": 30,
+          "notas": []
+        },
+        {
+          "item": 2,
+          "producto": "Pisos inferiores levante",
+          "um": "UND",
+          "cantidad": 77,
+          "notas": []
+        }
+      ],
+      "notas_sueltas": [],
+      "observaciones": null,
+      "observaciones_extra": [],
+      "firmas": [
+        "JORGE TORRES / ALEXANDER MEJÍA",
+        "JOSUE CIEZA",
+        "Jefe de Producción",
+        "Administración"
+      ],
+      "rotulo": "ORIGINAL · ADMINISTRACIÓN"
+    },
+    {
+      "hoja": "OP 111",
+      "numero_op": "111",
+      "anio": 2026,
+      "titulo": "ORDEN DE PRODUCCIÓN N° 111-2026",
+      "cliente": "Punchin",
+      "emision": "2026-09-25",
+      "trabajo": "PINTURA ELECTROSTATICA",
+      "pedido": null,
+      "area": "PINTURA",
+      "detalle_area": null,
+      "entrega": "2026-10-05",
+      "inicio": null,
+      "items": [
+        {
+          "item": 1,
+          "producto": "Caja electrica (Juego tapa y base)",
+          "um": "UND",
+          "cantidad": 132,
+          "notas": []
+        }
+      ],
+      "notas_sueltas": [],
+      "observaciones": null,
+      "observaciones_extra": [],
+      "firmas": [
+        "JORGE TORRES / ALEXANDER MEJÍA",
+        "JOSUE CIEZA",
+        "Jefe de Producción",
+        "Administración"
+      ],
+      "rotulo": "ORIGINAL · ADMINISTRACIÓN"
+    },
+    {
+      "hoja": "OP 112",
+      "numero_op": "112",
+      "anio": 2026,
+      "titulo": "ORDEN DE PRODUCCIÓN N° 112-2026",
+      "cliente": "Mobilia",
+      "emision": "2026-10-02",
+      "trabajo": "FABRICACIÓN",
+      "pedido": null,
+      "area": "MALLAS",
+      "detalle_area": null,
+      "entrega": "2026-10-03",
+      "inicio": null,
+      "items": [
+        {
+          "item": 1,
+          "producto": "Separador C. Continuo 8 SEP 0.30X1.30X0.60",
+          "um": "UND",
+          "cantidad": 4,
+          "notas": []
+        }
+      ],
+      "notas_sueltas": [],
+      "observaciones": null,
+      "observaciones_extra": [],
+      "firmas": [
+        "JORGE TORRES / ALEXANDER MEJÍA",
+        "JOSUE CIEZA",
+        "Jefe de Producción",
+        "Administración"
+      ],
+      "rotulo": "ORIGINAL · ADMINISTRACIÓN"
+    },
+    {
+      "hoja": "OP 113",
+      "numero_op": "113",
+      "anio": 2026,
+      "titulo": "ORDEN DE PRODUCCIÓN N° 113-2026",
+      "cliente": "Renzo Quispé",
+      "emision": "2026-10-05",
+      "trabajo": "FABRICACIÓN",
+      "pedido": null,
+      "area": "MALLAS",
+      "detalle_area": null,
+      "entrega": null,
+      "inicio": null,
+      "items": [
+        {
+          "item": 1,
+          "producto": "Comederos modelo del cliente",
+          "um": "UND",
+          "cantidad": 460,
+          "notas": []
+        },
+        {
+          "item": 2,
+          "producto": "Pisos",
+          "um": "UND",
+          "cantidad": 460,
+          "notas": []
+        }
+      ],
+      "notas_sueltas": [],
+      "observaciones": null,
+      "observaciones_extra": [],
+      "firmas": [
+        "JORGE TORRES / ALEXANDER MEJÍA",
+        "JOSUE CIEZA",
+        "Jefe de Producción",
+        "Administración"
+      ],
+      "rotulo": "ORIGINAL · ADMINISTRACIÓN"
+    },
+    {
+      "hoja": "OP 114",
+      "numero_op": "114",
+      "anio": 2026,
+      "titulo": "ORDEN DE PRODUCCIÓN N° 114-2026",
+      "cliente": "Howell",
+      "emision": "2026-10-12",
+      "trabajo": "PINTURA ELECTROSTÁTICA",
+      "pedido": null,
+      "area": "MALLAS",
+      "detalle_area": "Horno/Cabina Pintura",
+      "entrega": "2026-10-14",
+      "inicio": null,
+      "items": [
+        {
+          "item": 1,
+          "producto": "Tapas de ventilación Rectangular",
+          "um": "UND",
+          "cantidad": 4,
+          "notas": []
+        },
+        {
+          "item": 2,
+          "producto": "Tapas plancha",
+          "um": "UND",
+          "cantidad": 4,
+          "notas": []
+        }
+      ],
+      "notas_sueltas": [],
+      "observaciones": null,
+      "observaciones_extra": [],
+      "firmas": [
+        "JORGE TORRES / ALEXANDER MEJÍA",
+        "JOSUE CIEZA",
+        "Jefe de Producción",
+        "Administración"
+      ],
+      "rotulo": "ORIGINAL · ADMINISTRACIÓN"
+    },
+    {
+      "hoja": "OP 115",
+      "numero_op": "115",
+      "anio": 2026,
+      "titulo": "ORDEN DE PRODUCCIÓN N° 115-2026",
+      "cliente": "Joel A Molina",
+      "emision": "2026-10-12",
+      "trabajo": "FABRICACIÓN",
+      "pedido": null,
+      "area": "MALLAS",
+      "detalle_area": "Mallas",
+      "entrega": "2026-10-14",
+      "inicio": "2026-10-13",
+      "items": [
+        {
+          "item": 1,
+          "producto": "CANASTILLA DE 1000x300",
+          "um": "UND",
+          "cantidad": 3,
+          "notas": []
+        },
+        {
+          "item": 2,
+          "producto": "CANASTILLA DE 1000x330",
+          "um": "UND",
+          "cantidad": 3,
+          "notas": []
+        },
+        {
+          "item": 3,
+          "producto": "CANASTILLA DE 1000x350",
+          "um": "UND",
+          "cantidad": 3,
+          "notas": []
+        }
+      ],
+      "notas_sueltas": [],
+      "observaciones": null,
+      "observaciones_extra": [],
+      "firmas": [
+        "JORGE TORRES / ALEXANDER MEJÍA",
+        "JOSUE CIEZA",
+        "Jefe de Producción",
+        "Administración"
+      ],
+      "rotulo": "ORIGINAL · ADMINISTRACIÓN"
+    },
+    {
+      "hoja": "OP 116",
+      "numero_op": "116",
+      "anio": 2026,
+      "titulo": "ORDEN DE PRODUCCIÓN N° 116-2026",
+      "cliente": "Joel A Molina",
+      "emision": "2026-10-12",
+      "trabajo": "FABRICACIÓN",
+      "pedido": null,
+      "area": "MALLAS",
+      "detalle_area": "Mallas",
+      "entrega": "120/10/2026",
+      "inicio": "2026-10-16",
+      "items": [
+        {
+          "item": 1,
+          "producto": "Almitas",
+          "um": "MIL",
+          "cantidad": 50,
+          "notas": []
+        }
+      ],
+      "notas_sueltas": [],
+      "observaciones": null,
+      "observaciones_extra": [],
+      "firmas": [
+        "JORGE TORRES / ALEXANDER MEJÍA",
+        "JOSUE CIEZA",
+        "Jefe de Producción",
+        "Administración"
+      ],
+      "rotulo": "ORIGINAL · ADMINISTRACIÓN"
+    },
+    {
+      "hoja": "OP 117",
+      "numero_op": "117",
+      "anio": 2026,
+      "titulo": "ORDEN DE PRODUCCIÓN N° 117-2026",
+      "cliente": "Shop Smart Retail Supply S.a.C.",
+      "emision": "2026-10-23",
+      "trabajo": "FABRICACIÓN",
+      "pedido": "COT-130#",
+      "area": "Corte, Soldadura y Pintura",
+      "detalle_area": null,
+      "entrega": "2026-12-08",
+      "inicio": "2026-10-24",
+      "items": [
+        {
+          "item": 1,
+          "producto": "Mesa Primer Nivel",
+          "um": "UND",
+          "cantidad": 34,
+          "notas": []
+        },
+        {
+          "item": 2,
+          "producto": "Cabecera Mesa Baja",
+          "um": "UND",
+          "cantidad": 9,
+          "notas": []
+        },
+        {
+          "item": 3,
+          "producto": "Cabecera Mesa Alta",
+          "um": "UND",
+          "cantidad": 9,
+          "notas": []
+        },
+        {
+          "item": 4,
+          "producto": "Caballete Alto",
+          "um": "UND",
+          "cantidad": 17,
+          "notas": []
+        }
+      ],
+      "notas_sueltas": [],
+      "observaciones": null,
+      "observaciones_extra": [],
+      "firmas": [
+        "JORGE TORRES / ALEXANDER MEJÍA",
+        "JOSUE CIEZA",
+        "Jefe de Producción",
+        "Administración"
+      ],
+      "rotulo": "ORIGINAL · ADMINISTRACIÓN"
+    },
+    {
+      "hoja": "OP 118",
+      "numero_op": "118",
+      "anio": 2026,
+      "titulo": "ORDEN DE PRODUCCIÓN N° 118-2026",
+      "cliente": "Shop Smart Retail Supply S.a.C.",
+      "emision": "2026-10-23",
+      "trabajo": "FABRICACIÓN",
+      "pedido": "COT-130#",
+      "area": "Corte, Soldadura y Pintura",
+      "detalle_area": null,
+      "entrega": "2026-12-15",
+      "inicio": "AT OP 117",
+      "items": [
+        {
+          "item": 1,
+          "producto": "Mesa Primer Nivel",
+          "um": "UND",
+          "cantidad": 20,
+          "notas": []
+        },
+        {
+          "item": 2,
+          "producto": "Cabecera Mesa Baja",
+          "um": "UND",
+          "cantidad": 6,
+          "notas": []
+        },
+        {
+          "item": 3,
+          "producto": "Cabecera Mesa Alta",
+          "um": "UND",
+          "cantidad": 6,
+          "notas": []
+        },
+        {
+          "item": 4,
+          "producto": "Caballete Alto c/ Bandeja",
+          "um": "UND",
+          "cantidad": 10,
+          "notas": []
+        }
+      ],
+      "notas_sueltas": [],
+      "observaciones": null,
+      "observaciones_extra": [],
+      "firmas": [
+        "JORGE TORRES / ALEXANDER MEJÍA",
+        "JOSUE CIEZA",
+        "Jefe de Producción",
+        "Administración"
+      ],
+      "rotulo": "ORIGINAL · ADMINISTRACIÓN"
+    },
+    {
+      "hoja": "OP 119",
+      "numero_op": "119",
+      "anio": 2026,
+      "titulo": "ORDEN DE PRODUCCIÓN N° 119-2026",
+      "cliente": "Shop Smart Retail Supply S.a.C.",
+      "emision": "2026-10-23",
+      "trabajo": "Pintura electrostatica",
+      "pedido": null,
+      "area": "Pintura",
+      "detalle_area": null,
+      "entrega": "2026-12-15",
+      "inicio": "AT OP 117",
+      "items": [
+        {
+          "item": 1,
+          "producto": "Mueble Rumas de FYV WONG",
+          "um": "UND",
+          "cantidad": 4,
+          "notas": [
+            "Negro Satinado"
+          ]
+        }
+      ],
+      "notas_sueltas": [
+        {
+          "fila": 11,
+          "celda": "C11",
+          "texto": "Negro Satinado"
+        }
+      ],
+      "observaciones": null,
+      "observaciones_extra": [],
+      "firmas": [
+        "JORGE TORRES / ALEXANDER MEJÍA",
+        "JOSUE CIEZA",
+        "Jefe de Producción",
+        "Administración"
+      ],
+      "rotulo": "ORIGINAL · ADMINISTRACIÓN"
+    },
+    {
+      "hoja": "OP 120",
+      "numero_op": "120",
+      "anio": 2026,
+      "titulo": "ORDEN DE PRODUCCIÓN N° 120-2026",
+      "cliente": "Mobilia",
+      "emision": "2026-11-07",
+      "trabajo": "FABRICACIÓN",
+      "pedido": null,
+      "area": "Corte, Soldadura y Pintura",
+      "detalle_area": null,
+      "entrega": "2026-11-11",
+      "inicio": "2026-11-09",
+      "items": [
+        {
+          "item": 1,
+          "producto": "Gancho - Puntera Plana a Una Cara",
+          "um": "UND",
+          "cantidad": 18,
+          "notas": []
+        },
+        {
+          "item": 2,
+          "producto": "Puntera Triangular Salida 0.63",
+          "um": "UND",
+          "cantidad": 64,
+          "notas": [
+            "Nota: Ganchos Puntera Triangular pide 260 UND"
+          ]
+        }
+      ],
+      "notas_sueltas": [
+        {
+          "fila": 11,
+          "celda": "C11",
+          "texto": "Nota: Ganchos Puntera Triangular pide 260 UND"
+        }
+      ],
+      "observaciones": null,
+      "observaciones_extra": [],
+      "firmas": [
+        "JORGE TORRES / ALEXANDER MEJÍA",
+        "JOSUE CIEZA",
+        "Jefe de Producción",
+        "Administración"
+      ],
+      "rotulo": "ORIGINAL · ADMINISTRACIÓN"
+    },
+    {
+      "hoja": "OP 121",
+      "numero_op": "121",
+      "anio": 2026,
+      "titulo": "ORDEN DE PRODUCCIÓN N° 121-2026",
+      "cliente": "Mobilia",
+      "emision": "2026-11-07",
+      "trabajo": "FABRICACIÓN",
+      "pedido": null,
+      "area": "Corte, Soldadura y Pintura",
+      "detalle_area": null,
+      "entrega": "2026-11-13",
+      "inicio": "2026-11-09",
+      "items": [
+        {
+          "item": 1,
+          "producto": "Canastilla Checkout",
+          "um": "UND",
+          "cantidad": 100,
+          "notas": []
+        }
+      ],
+      "notas_sueltas": [],
+      "observaciones": null,
+      "observaciones_extra": [],
+      "firmas": [
+        "JORGE TORRES / ALEXANDER MEJÍA",
+        "JOSUE CIEZA",
+        "Jefe de Producción",
+        "Administración"
+      ],
+      "rotulo": "ORIGINAL · ADMINISTRACIÓN"
+    },
+    {
+      "hoja": "OP 122",
+      "numero_op": "122",
+      "anio": 2026,
+      "titulo": "ORDEN DE PRODUCCIÓN N° 122-2026",
+      "cliente": "ShopSmart",
+      "emision": "2026-11-09",
+      "trabajo": "Pintura electrostatica",
+      "pedido": null,
+      "area": "Pintura",
+      "detalle_area": null,
+      "entrega": "2026-11-12",
+      "inicio": "2026-11-10",
+      "items": [
+        {
+          "item": 1,
+          "producto": "Mesa Marina 1.20 x 0.60 x 0.75",
+          "um": "UND",
+          "cantidad": 20,
+          "notas": []
+        },
+        {
+          "item": 2,
+          "producto": "Mesa Marina 1.20 x 0.40 x 0.75",
+          "um": "UND",
+          "cantidad": 6,
+          "notas": []
+        },
+        {
+          "item": 3,
+          "producto": "Mesa Marina 1.80 x 0.40 x 0.75",
+          "um": "UND",
+          "cantidad": 2,
+          "notas": [
+            "Nota: RAL 7004"
+          ]
+        }
+      ],
+      "notas_sueltas": [
+        {
+          "fila": 13,
+          "celda": "C13",
+          "texto": "Nota: RAL 7004"
+        }
+      ],
+      "observaciones": null,
+      "observaciones_extra": [],
+      "firmas": [
+        "JORGE TORRES / ALEXANDER MEJÍA",
+        "JOSUE CIEZA",
+        "Jefe de Producción",
+        "Administración"
+      ],
+      "rotulo": "ORIGINAL · ADMINISTRACIÓN"
+    },
+    {
+      "hoja": "OP 123",
+      "numero_op": "123",
+      "anio": 2026,
+      "titulo": "ORDEN DE PRODUCCIÓN N° 123-2026",
+      "cliente": "Renzo Quispé",
+      "emision": "2026-11-10",
+      "trabajo": "FABRICACIÓN",
+      "pedido": null,
+      "area": "Corte, Soldadura y Pintura",
+      "detalle_area": null,
+      "entrega": "2026-11-18",
+      "inicio": null,
+      "items": [
+        {
+          "item": 1,
+          "producto": "Pisos 1.",
+          "um": "UND",
+          "cantidad": null,
+          "notas": []
+        }
+      ],
+      "notas_sueltas": [],
+      "observaciones": null,
+      "observaciones_extra": [],
+      "firmas": [
+        "JORGE TORRES / ALEXANDER MEJÍA",
+        "JOSUE CIEZA",
+        "Jefe de Producción",
+        "Administración"
+      ],
+      "rotulo": "ORIGINAL · ADMINISTRACIÓN"
+    }
+  ]
+}

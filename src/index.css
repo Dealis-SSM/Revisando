@@ -1,0 +1,108 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Public Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono, .tabular-nums {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom subtle Windows 11 scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.48);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}
+
+/* Rescued Estrumetal Industrial Grid & Formula Inspector Utility Classes */
+.erp-panel {
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+}
+
+.erp-panel input,
+.erp-panel select,
+.erp-panel textarea {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+.erp-blueprint-header {
+  background-color: #0f172a;
+  color: #f8fafc;
+  background-image: linear-gradient(to right, rgba(14, 165, 233, 0.14), transparent);
+}
+
+.erp-blueprint-header input,
+.erp-blueprint-header select {
+  background-color: #020617;
+  color: #f8fafc;
+}
+
+.grist-th {
+  padding: 8px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background-color: #f1f5f9;
+  color: #334155;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.grist-cell-input {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+.grist-cell-fx {
+  background-color: rgba(15, 23, 42, 0.85);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.grist-cell-fx:hover {
+  background-color: rgba(30, 41, 59, 0.95);
+}
+
+.erp-panel .grist-cell-fx {
+  background-color: #dde5ed !important;
+  color: #0f172a !important;
+  cursor: pointer;
+}

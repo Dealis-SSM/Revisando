@@ -1,0 +1,8 @@
+{
+  "name": "Remix Excel + ForjaERP Windows Native (Go + Gio UI)",
+  "description": "Sistema ERP y MES nativo de escritorio para Windows 11 en Go puro con Gio UI, API Win32, SQLite local, telemetría PLC, System Tray e importador de estructura .ZIP.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
